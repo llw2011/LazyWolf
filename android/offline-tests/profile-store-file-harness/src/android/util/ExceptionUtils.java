@@ -1,0 +1,1 @@
+package android.util; public class ExceptionUtils { public static RuntimeException propagate(Throwable t){return new RuntimeException(t);} }

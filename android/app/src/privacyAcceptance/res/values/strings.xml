@@ -1,0 +1,21 @@
+<resources>
+    <string name="privacy_network_lab_scope">Offline Android 10 emulator. All UIDs enter the test VPN for up to 90 seconds.</string>
+    <string name="privacy_observation_scope">%1$s · only this app and the test service enter the VPN for 90 seconds.</string>
+    <string name="privacy_observation_allow">Observe · allow</string>
+    <string name="privacy_observation_deny">Observe · restrict</string>
+    <string name="privacy_observation_restore">Observe · restore access</string>
+    <string name="privacy_acceptance_name">LazyWolf privacy check</string>
+    <string name="privacy_acceptance_preview">Privacy check · preview only</string>
+    <string name="privacy_acceptance_preview_hint">Changes in this preview are not saved. It does not start a VPN.</string>
+    <string name="privacy_network_title">Privacy network acceptance</string>
+    <string name="privacy_network_scope">Only the traffic probe and this isolated test package enter the VPN. Each run stops after 90 seconds. Home packets are counted and discarded; no home server is contacted. Stop before changing phase.</string>
+    <string name="privacy_network_allow">Start · allow probe</string>
+    <string name="privacy_network_deny">Start · restrict probe</string>
+    <string name="privacy_network_domains">Start · block example.com</string>
+    <string name="privacy_network_stop">Stop test VPN</string>
+    <string name="privacy_network_report">Read report</string>
+    <string name="privacy_network_existing">Another VPN or test is active. Stop this test first; other VPNs will not be replaced.</string>
+    <string name="privacy_network_cancelled">VPN consent was cancelled. No test started.</string>
+    <string name="privacy_network_notification">Isolated probe · automatically stops in 90 seconds</string>
+    <string name="privacy_network_idle">No network test is running.</string>
+</resources>

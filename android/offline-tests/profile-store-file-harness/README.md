@@ -1,0 +1,7 @@
+# ProfileStore marker file checks (desktop JVM)
+
+Run `pwsh -NoProfile -File android/offline-tests/profile-store-file-harness/run.ps1 -ClassesDir <compiled-debug-classes>` from the repository root. The classes must be compiled from the ProfileStore source under examination. The runner compares the included, unmodified Android SDK 36 `AtomicFile.java` with the local SDK source and fails if they differ. Android SDK 36 sources and Kotlin 1.9.24 stdlib must be installed locally.
+
+The actual compiled `ProfileStore` and the SDK 36 AOSP `AtomicFile` source run on the desktop JVM. This exercises marker creation and readback, a newly constructed store, `.new` and `.bak` detection and removal, a nonempty-directory deletion failure, and acknowledgement after a partial profile appears. It uses a unique temporary directory and contains no real keys, devices or network calls. It tests actual Windows files, not an Android file system. Context, KeyVault, FileUtils permissions/logging and a few framework helpers are substitutes; Keystore, encryption, Android process death, Binder, actual file permission semantics, and power-loss durability are NOT tested. `FileUtils.sync` substitute invokes the local file descriptor sync; Android/OEM implementations and SDK 10 behavior may differ. The test leaves a unique compiled-class directory under the temporary directory for diagnosis.
+
+AOSP source retains its original Apache 2.0 license header. Do not treat this desktop fixture as Android device acceptance.

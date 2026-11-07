@@ -1,0 +1,1 @@
+package android.app; public class NotificationChannel { public NotificationChannel(String id,CharSequence name,int importance){} public void setShowBadge(boolean b){} public void setLockscreenVisibility(int n){} }

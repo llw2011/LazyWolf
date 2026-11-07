@@ -1,0 +1,1 @@
+package android.os; import java.util.*; public class Handler { private static final ArrayDeque<Runnable> q=new ArrayDeque<>(); public Handler(Looper l){} public boolean post(Runnable r){q.add(r);return true;} public static void drain(){while(!q.isEmpty())q.remove().run();} }

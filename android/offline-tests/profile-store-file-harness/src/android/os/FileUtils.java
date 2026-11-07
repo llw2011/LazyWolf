@@ -1,0 +1,1 @@
+package android.os; import java.io.*; public class FileUtils { public static final int S_IRWXU=0700,S_IRWXG=0070,S_IXOTH=0001; public static int setPermissions(String p,int m,int u,int g){return 0;} public static boolean sync(FileOutputStream s){try{s.getFD().sync();return true;}catch(IOException e){return false;}} }

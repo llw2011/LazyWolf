@@ -1,0 +1,1 @@
+package local.lazywolf.client.vpn; import kotlin.Unit; import kotlin.jvm.functions.Function1; public class NetWatcher implements StartableNetworkWatcher { public NetWatcher(android.content.Context c,Function1<? super NetworkSnapshot,Unit> f){} public void start(){} public void close(){} }

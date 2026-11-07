@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Test-only Application adds window flags. All production activities,
+         VPN services and the native worker remain in this isolated package. -->
+    <application android:name="local.lazywolf.client.PrivacyAcceptanceApplication"
+        android:label="@string/privacy_acceptance_name" tools:replace="android:name,android:label">
+        <activity android:name="local.lazywolf.client.PrivacyAcceptanceActivity"
+            android:exported="true" android:launchMode="singleTop" />
+        <activity android:name="local.lazywolf.client.PrivacyNetworkActivity"
+            android:exported="true" android:launchMode="singleTop" />
+        <service android:name="local.lazywolf.client.PrivacyNetworkService"
+            android:exported="false" android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="systemExempted" tools:ignore="ForegroundServicePermission">
+            <intent-filter><action android:name="android.net.VpnService" /></intent-filter>
+            <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON" android:value="false" />
+        </service>
+    </application>
+</manifest>

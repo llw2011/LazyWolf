@@ -1,0 +1,1 @@
+package libcore.io; import java.io.*; public class IoUtils { public static void closeQuietly(Closeable c){try{if(c!=null)c.close();}catch(IOException e){}} }

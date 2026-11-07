@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "noir-review-20261105",
+  "source": {
+    "name": "NOIR",
+    "url": "https://github.com/Verlintas/NOIR/blob/7b14d6c6ac751b291df3936844aa6291d3790fb5/core/src/commonMain/kotlin/app/noir/core/Classifier.kt",
+    "commit": "7b14d6c6ac751b291df3936844aa6291d3790fb5"
+  },
+  "rules": [
+    {
+      "id": "noir-miui-analytics", "package": "com.miui.analytics", "category": "telemetry", "confidence": "package-name-only",
+      "title": {"zh": "统计服务候选", "en": "Possible analytics service"},
+      "reason": {"zh": "NOIR 将此包名归类为遥测。包名匹配不能证明本机版本已发送数据。", "en": "NOIR classifies this package name as telemetry. A name match does not prove that this installed version transmitted data."},
+      "impact": {"zh": "限制可能影响使用统计与诊断。先核对包身份和共享 UID；不要批量处置系统组件。", "en": "Restriction may affect usage statistics and diagnostics. Verify package identity and shared UID before acting."}
+    },
+    {
+      "id": "noir-miui-misight", "package": "com.miui.misightservice", "category": "telemetry", "confidence": "package-name-only",
+      "title": {"zh": "诊断服务候选", "en": "Possible diagnostics service"},
+      "reason": {"zh": "NOIR 将此包名归类为遥测，仅作为待核实线索。", "en": "NOIR classifies this package name as telemetry; this is a lead to review, not proof of a leak."},
+      "impact": {"zh": "限制可能影响系统故障诊断；共享 UID 会连带影响同组应用。", "en": "Restriction may affect system diagnostics and all applications sharing its UID."}
+    },
+    {
+      "id": "noir-xiaomi-onetrack", "package": "com.xiaomi.security.onetrack", "category": "telemetry", "confidence": "package-name-only",
+      "title": {"zh": "事件统计候选", "en": "Possible event analytics"},
+      "reason": {"zh": "NOIR 将此包名归类为遥测，需结合本机版本和连接记录判断。", "en": "NOIR classifies this package name as telemetry. Review the installed version and connection evidence."},
+      "impact": {"zh": "限制可能影响事件统计及相关系统诊断，不代表同厂商的其他包也应限制。", "en": "Restriction may affect event reporting and diagnostics; it says nothing about other packages from the vendor."}
+    },
+    {
+      "id": "noir-miui-powerinsight", "package": "com.miui.powerinsight", "category": "telemetry", "confidence": "package-name-only",
+      "title": {"zh": "功耗诊断候选", "en": "Possible power diagnostics"},
+      "reason": {"zh": "NOIR 将此包名归类为遥测，未验证本机是否存在实际回传。", "en": "NOIR classifies this package name as telemetry. Actual reporting by this device has not been verified."},
+      "impact": {"zh": "限制可能影响功耗分析和系统诊断。请优先使用可恢复的联网限制。", "en": "Restriction may affect power analysis and diagnostics. Prefer a reversible network restriction."}
+    },
+    {
+      "id": "noir-miui-systemads", "package": "com.miui.systemadsolution", "category": "ads", "confidence": "package-name-only",
+      "title": {"zh": "广告服务候选", "en": "Possible advertising service"},
+      "reason": {"zh": "NOIR 将此包名归类为广告服务。该标签不是恶意软件判定。", "en": "NOIR classifies this package name as an advertising service. This label is not a malware verdict."},
+      "impact": {"zh": "限制可能影响广告及依赖该服务的功能，应用数据不会因联网限制而删除。", "en": "Restriction may affect advertising and dependent features. Network restriction does not delete application data."}
+    }
+  ]
+}
