@@ -14,6 +14,7 @@ function Get-ReleaseEntry([string]$Parent, [string]$Name, [bool]$Directory) {
 
 $root = Get-ReleaseEntry (Get-ReleaseEntry $repo 'artifacts' $true) 'releases' $true
 $files = @()
+$licenseInputs = @()
 $versions = @{}
 $hashes = @{}
 $commits = @{}
@@ -67,6 +68,7 @@ foreach ($part in 'server','desktop','android','installer') {
     if ($hash -ne $digest -or $commit -notmatch '^(?:[a-f0-9]{40}|[a-f0-9]{64})$') {
         throw "Unverified $part source or digest."
     }
+    if ($part -ne 'installer') { $licenseInputs += $path }
     $hashes[$part] = $hash
     $versions[$part] = $v
     $commits[$part] = $commit
@@ -82,7 +84,7 @@ $index = Get-Content -LiteralPath $files[4] -Raw -Encoding utf8
 foreach ($part in 'android','installer') {
     $v = $versions[$part]
     $file = if ($part -eq 'android') { "lazywolf-$v.apk" } else { "LazyWolf-Setup-$v.exe" }
-    if (!$index.Contains("href=""../artifacts/releases/$part/$v/$file""")) { throw "Website download mismatch: $part." }
+    if (!$index.Contains("href=""artifacts/releases/$part/$v/$file""")) { throw "Website download mismatch: $part." }
 }
 # A desktop without an embedded URL can still load the separate bootstrap
 # from the website's manual download. Verify the same pinned bytes either way.
@@ -95,7 +97,7 @@ if ($desktopSetupPin -or $bootstrapLinks.Count) {
     $dir = Get-ReleaseEntry $base $v $true
     $name = "LazyWolf-Setup-Host-$v.exe"
     foreach ($link in $bootstrapLinks) {
-        if ($link.Groups[1].Value -cne "../artifacts/releases/installer/$v/$name") {
+        if ($link.Groups[1].Value -cne "artifacts/releases/installer/$v/$name") {
             throw 'Website download mismatch: host bootstrap.'
         }
     }
@@ -137,9 +139,10 @@ if (!(Test-Path -LiteralPath (Join-Path $root 'relay'))) { throw 'Standalone rel
         $component = if ($platform -eq 'linux-amd64') { 'linuxRelay' } else { 'relay' }
         Assert-InstallerProvenance $commits.installer $component $v $info.commit $record[0].sha256
         if ($platform -eq 'windows-amd64.exe' -and $record[0].sha256 -ne $relayHash) { throw 'Installer relay does not match the checked release.' }
-        if ($platform -eq 'linux-amd64' -and !$index.Contains("href=""../artifacts/releases/relay/$v/$name""")) {
+        if ($platform -eq 'linux-amd64' -and !$index.Contains("href=""artifacts/releases/relay/$v/$name""")) {
             throw 'Website download mismatch: Linux relay.'
         }
+        $licenseInputs += $path
         $files += $path
     }
     Write-Host "Relay Windows and Linux $v verified"
@@ -171,6 +174,9 @@ foreach ($part in 'desktop','android') {
     }
     $files += $bundle
 }
+Assert-ReleaseNotices $licenseInputs
+$files += Get-ReleaseEntry $repo 'LICENSE' $false
+$files += Get-ReleaseEntry $repo 'THIRD-PARTY-NOTICES.txt' $false
 Assert-DistributionBytes $files -DesktopSetupPin $desktopSetupPin
 if ($RequireFeed) {
     Invoke-Script 'build-official-feed.ps1' @{ReleaseRoot=$root; Packages=$feed}

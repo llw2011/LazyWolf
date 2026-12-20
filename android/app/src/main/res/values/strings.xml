@@ -39,6 +39,9 @@
     <string name="core_unavailable">This version cannot start. Please reinstall the app.</string>
     <string name="about_brand">懒狼 LazyWolf</string>
     <string name="about_body">Version %1$s\nConnection core %2$s\n\nBy 龙\n© 2026 龙</string>
+    <string name="open_source_license">Open source license</string>
+    <string name="third_party_notices">Third-party notices</string>
+    <string name="license_unavailable">Couldn’t read this document. Please reinstall LazyWolf.</string>
     <string name="close">Close</string>
     <string name="enter_code">Enter invite</string>
     <string name="enter_code_help">Paste the complete invite below.</string>

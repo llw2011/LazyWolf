@@ -234,12 +234,19 @@ footer .wrap { padding-block:26px; gap:16px }
 footer .signature { display:grid; gap:3px }
 footer strong { font-size:17px; color:var(--ink) }
 footer .project { display:flex; align-items:center; gap:clamp(16px,2.5vw,36px) }
+footer .site-links { display:flex; gap:20px; white-space:nowrap }
 [data-show="license"] { min-height:44px; font:700 11px/24px "Segoe UI",system-ui,sans-serif; white-space:nowrap }
 [data-show="license"] span { padding-inline:9px; background:#24292f; color:white; border-radius:5px 0 0 5px }
 [data-show="license"] span + span { background:#08766b; border-radius:0 5px 5px 0 }
-#license details { margin-block:18px 8px; border-block:1px solid var(--line) }
+[data-show="license"]:not([hidden]) + .notices-fallback { display:none }
+#license .license-links { display:flex; flex-wrap:wrap; gap:0 24px; margin-block:12px }
+#license .license-links a,#notices a { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:15px; font-weight:600 }
+#license .license-links a:hover,#notices a { text-decoration:underline; text-underline-offset:4px }
+#license details { margin:0; border-top:1px solid var(--line) }
 #license summary { font-weight:600; padding-block:12px }
+#license :is(summary,a) { scroll-margin-top:72px }
 #license pre { margin:0 0 16px; font:13px/1.6 Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere }
+#notices [role="status"] { margin:0 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   footer .project > *, .repo .external { transition:transform .16s ease-out }
   footer .project button:hover { transform:translateY(-2px) }
@@ -445,6 +452,10 @@ dialog pre { padding:16px; background:#eff5f6; border-radius:12px; max-width:100
   .purpose { text-wrap:balance }
   .purpose br { display:none }
 }
+@media (max-width:900px) {
+  footer .wrap { flex-wrap:wrap; padding:24px 0 16px; font-size:13px }
+  footer .project { order:1; width:100%; justify-content:space-between; border-top:1px solid var(--line); padding-top:8px }
+}
 @media (max-width:800px) {
   .wrap { width:min(90%,540px) }
   header.wrap { height:66px }
@@ -507,8 +518,6 @@ dialog pre { padding:16px; background:#eff5f6; border-radius:12px; max-width:100
   .faq-list summary svg { width:30px }
   summary { font-size:16px; padding-block:17px; gap:10px }
   details p { font-size:15px }
-  footer .wrap { flex-wrap:wrap; padding:24px 0 16px; font-size:13px }
-  footer .project { order:1; width:100%; justify-content:space-between; border-top:1px solid var(--line); padding-top:8px }
   dialog header { padding:0 14px 12px; gap:8px }
   dialog h2 { font-size:20px }
   dialog .body { padding:20px 14px 8px; font-size:15px }
@@ -524,6 +533,8 @@ dialog pre { padding:16px; background:#eff5f6; border-radius:12px; max-width:100
   footer .project { flex-wrap:wrap; gap:0 8px }
 }
 @media (max-width:400px) {
+  footer .wrap { gap:8px; text-align:center; justify-content:center }
+  footer .project,footer .site-links { width:100%; justify-content:center }
   .brand { font-size:18px }
   nav { gap:8px; font-size:13px }
   .small svg { display:none }

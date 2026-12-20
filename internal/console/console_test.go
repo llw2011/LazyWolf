@@ -601,7 +601,7 @@ func TestEveryAPIRouteNeedsSession(t *testing.T) {
 
 func TestHeaders(t *testing.T) {
 	ts := newTS(t, true)
-	for _, p := range []string{"/", "/app.js", "/api/devices", "/lazywolf/", "/lazywolf/app.js", "/lazywolf/api/devices"} {
+	for _, p := range []string{"/", "/app.js", "/api/devices", "/lazywolf/admin/", "/lazywolf/app.js", "/lazywolf/api/devices"} {
 		w := ts.req("GET", p, nil)
 		h := w.Header()
 		if !strings.HasPrefix(h.Get("Content-Security-Policy"), "default-src 'self'") || h.Get("X-Frame-Options") != "DENY" || h.Get("X-Content-Type-Options") != "nosniff" {

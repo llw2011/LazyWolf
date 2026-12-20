@@ -5,15 +5,17 @@ import (
 	"strings"
 )
 
-// consoleMount is the public reverse-proxy prefix for the console UI
-// and, under it, the published API. Direct listeners (the process's
-// own port) continue to serve the UI and API at the root. Family
+// The website owns the public prefix root. Only the admin page moves.
+// Keep /lazywolf/api and direct / and /api unchanged. Family
 // claim links stay at root /claim/ and are not aliased under this prefix.
 const consoleMount = "/lazywolf"
 
 func stripConsoleMount(path string) string {
-	if path == consoleMount {
+	switch path {
+	case consoleMount + "/admin", consoleMount + "/admin/":
 		return "/"
+	case consoleMount, consoleMount + "/":
+		return path
 	}
 	if strings.HasPrefix(path, consoleMount+"/") {
 		return path[len(consoleMount):]

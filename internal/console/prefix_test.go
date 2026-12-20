@@ -10,8 +10,10 @@ func TestStripConsoleMount(t *testing.T) {
 	cases := map[string]string{
 		"/":                     "/",
 		"/api/devices":          "/api/devices",
-		"/lazywolf":             "/",
-		"/lazywolf/":            "/",
+		"/lazywolf":             "/lazywolf",
+		"/lazywolf/":            "/lazywolf/",
+		"/lazywolf/admin":       "/",
+		"/lazywolf/admin/":      "/",
 		"/lazywolf/app.js":      "/app.js",
 		"/lazywolf/api/devices": "/api/devices",
 		"/lazywolf/api/":        "/api/",
@@ -30,11 +32,14 @@ func TestConsoleMountServesUIAndAPI(t *testing.T) {
 	ts.login()
 
 	root := ts.req("GET", "/", nil)
-	mounted := ts.req("GET", "/lazywolf/", nil)
+	for _, path := range []string{"/lazywolf", "/lazywolf/", "/lazywolf/admin/api/devices"} {
+		want(t, ts.req("GET", path, nil), 404, "")
+	}
+	mounted := ts.req("GET", "/lazywolf/admin/", nil)
 	want(t, root, 200, "")
 	want(t, mounted, 200, "")
 	if root.Body.String() != mounted.Body.String() {
-		t.Fatal("GET /lazywolf/ body differs from GET /")
+		t.Fatal("GET /lazywolf/admin/ body differs from GET /")
 	}
 	if !strings.Contains(mounted.Body.String(), "访问令牌") {
 		t.Fatal("mounted console HTML missing 访问令牌")

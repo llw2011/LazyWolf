@@ -17,6 +17,7 @@ import (
 	"syscall"
 	"time"
 
+	legal "lazywolf"
 	"lazywolf/internal/relaypair"
 )
 
@@ -55,6 +56,7 @@ func parse(args []string, out io.Writer) (options, error) {
 	if err := f.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			f.SetOutput(out)
+			fmt.Fprintln(out, "  --licenses    print the project and third-party licenses offline")
 			f.PrintDefaults()
 		}
 		return o, err
@@ -76,6 +78,9 @@ func parse(args []string, out io.Writer) (options, error) {
 }
 
 func run(parent context.Context, args []string, in io.Reader, out io.Writer) error {
+	if len(args) == 1 && args[0] == "--licenses" {
+		return legal.WriteLicenses(out)
+	}
 	o, err := parse(args, out)
 	if errors.Is(err, flag.ErrHelp) {
 		return nil

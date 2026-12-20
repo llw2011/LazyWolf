@@ -37,7 +37,7 @@ func TestSetupURLExceptionIsExact(t *testing.T) {
 		strings.Replace(linked, "download", "other", 1), strings.Replace(linked, "download", "Download", 1),
 		strings.Replace(linked, "1.2.3", "1.2.4", 1), strings.Replace(linked, ":443", ":9443", 1),
 		strings.Replace(flags, "officialURL", "other", 1), string(newMarker("", source).wide),
-		"https://example.test/lazywolf/home/", "192." + "168.1.1", "PRIVATE " + "KEY-----",
+		"https://example.test/lazywolf/", "192." + "168.1.1", "PRIVATE " + "KEY-----",
 	} {
 		b := []byte(linked + "\x00" + extra)
 		maskSetupURL(b, allowed)

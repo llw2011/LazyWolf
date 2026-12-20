@@ -94,6 +94,8 @@ class MainActivity : Activity() {
     private var settingsDialog: AlertDialog? = null
     private var settingsView: ConnectionSettingsView? = null
     private var scanDialog: AlertDialog? = null
+    private var aboutDialog: AlertDialog? = null
+    private var licenseDialog: AlertDialog? = null
     private var scanCamera: QrCameraScanner? = null
     private var cameraPermissionPending = false
     private var openScanOnResume = false
@@ -1377,16 +1379,52 @@ class MainActivity : Activity() {
     }
 
     private fun showAbout() {
+        if (aboutDialog?.isShowing == true) return
         @Suppress("DEPRECATION")
         val version = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-        AlertDialog.Builder(this)
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(12), dp(24), 0)
+            addView(label(getString(R.string.about_body, version,
+                nativeVersion ?: getString(R.string.core_unavailable)), 16))
+            addView(action(R.string.open_source_license, false, compact = true) {
+                showLicense(R.string.open_source_license, "LICENSE")
+            }, spaced(-1, -2, 16))
+            addView(action(R.string.third_party_notices, false, compact = true) {
+                showLicense(R.string.third_party_notices, "THIRD-PARTY-NOTICES.txt")
+            }, spaced(-1, -2, 8))
+        }
+        aboutDialog = AlertDialog.Builder(this)
             .setTitle(R.string.about_brand)
-            .setMessage(getString(R.string.about_body, version,
-                nativeVersion ?: getString(R.string.core_unavailable)))
+            .setView(ScrollView(this).apply { addView(content) })
             .setNeutralButton(R.string.update_check) { _, _ ->
                 startActivity(Intent(this, local.lazywolf.client.update.UpdateActivity::class.java))
             }
             .setPositiveButton(R.string.close, null)
+            .setOnDismissListener { if (aboutDialog === it) aboutDialog = null }
+            .show()
+    }
+
+    private fun showLicense(title: Int, file: String) {
+        if (licenseDialog?.isShowing == true) return
+        val text = try {
+            assets.open("licenses/$file").bufferedReader().use { it.readText() }
+        } catch (_: java.io.IOException) {
+            Toast.makeText(this, R.string.license_unavailable, Toast.LENGTH_LONG).show()
+            return
+        }
+        val document = label(text, 14).apply {
+            setPadding(dp(24), dp(12), dp(24), dp(12))
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                breakStrategy = android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE
+            }
+            setTextIsSelectable(true)
+        }
+        licenseDialog = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(ScrollView(this).apply { addView(document) })
+            .setPositiveButton(R.string.back, null)
+            .setOnDismissListener { if (licenseDialog === it) licenseDialog = null }
             .show()
     }
 
@@ -1547,6 +1585,8 @@ class MainActivity : Activity() {
         cameraPermissionPending = false
         openScanOnResume = false
         closeScan()
+        licenseDialog?.dismiss()
+        aboutDialog?.dismiss()
         detailsDialog?.dismiss()
         closeServiceCatalog()
         purposeDialog?.dismiss()

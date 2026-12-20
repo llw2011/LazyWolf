@@ -208,7 +208,7 @@ async function walkthrough(s, port) {
   assert(await s.waitFor(`document.querySelector('#pw')?.getClientRects().length && !document.getElementById('loginSubmit').disabled`), "fixture login not visible");
   if (layout) await layoutWalkthrough(s, step, true);
   if (apps) {
-    assert(await s.eval(`!!document.querySelector('#login a.site-link[href="/lazywolf/home/"][target="_blank"][rel~="noopener"][rel~="noreferrer"]')?.getClientRects().length`));
+    assert(await s.eval(`!!document.querySelector('#login a.site-link[href="/lazywolf/"][target="_blank"][rel~="noopener"][rel~="noreferrer"]')?.getClientRects().length`));
     await s.shot(path.join(outDir, "00-home-login.png"));
   }
   await s.eval(`(() => {
@@ -724,7 +724,7 @@ async function sharingWalkthrough(s, base, step) {
   for (const width of [1280, 390, 320]) {
     await s.send("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: width < 700 });
     assert(await s.eval(`(() => {
-      const a = document.querySelector('nav a.site-link[href="/lazywolf/home/"][target="_blank"][rel~="noopener"][rel~="noreferrer"]');
+      const a = document.querySelector('nav a.site-link[href="/lazywolf/"][target="_blank"][rel~="noopener"][rel~="noreferrer"]');
       const r = a.getBoundingClientRect();
       return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
         a.scrollWidth <= a.clientWidth && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("a") === a;

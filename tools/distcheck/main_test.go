@@ -14,10 +14,10 @@ func TestDistributionMarkers(t *testing.T) {
 		{"d:/TEST/project/src", "checkout path"},
 		{`D:\\Users\\me\\build`, "profile path"},
 		{"APP." + "DYNU.NET", "dynamic DNS"},
-		{"https://site.example:443/lazywolf/home/", "site-specific homepage"},
+		{"https://site.example:443/lazywolf/", "site-specific homepage"},
 		{"192." + "168.1.2", "LAN example or address"},
 		{"-----BEGIN OPENSSH " + "PRIVATE KEY-----", "private key"},
-		{"/lazywolf/home/ https://127.0.0.1:7660/ 192.0.2.1:443", ""},
+		{"/lazywolf/ https://127.0.0.1:7660/ 192.0.2.1:443", ""},
 	} {
 		f := findings{}
 		f.scan([]byte(tc.sample), checks)
@@ -30,7 +30,7 @@ func TestDistributionMarkers(t *testing.T) {
 	if !f["checkout path"] {
 		t.Fatal("missed UTF-16LE")
 	}
-	f.scan(newMarker("", "https://site.example:443/lazywolf/home/").wide, checks)
+	f.scan(newMarker("", "https://site.example:443/lazywolf/").wide, checks)
 	if !f["site-specific homepage"] {
 		t.Fatal("missed UTF-16LE site")
 	}

@@ -50,7 +50,8 @@ function Get-TextHash([string]$Value) {
 function Get-SourceFingerprint {
     # Include tracked and non-ignored untracked build inputs, including dirty contents;
     # ignored output, AAR, signing material and unrelated runtime state are excluded.
-    $inputs = @('go.mod', 'go.sum', 'internal', 'mobile', 'android/app/src/main', 'android/app/build.gradle.kts',
+    $inputs = @('go.mod', 'go.sum', 'LICENSE', 'THIRD-PARTY-NOTICES.txt',
+        'internal', 'mobile', 'android/app/src/main', 'android/app/build.gradle.kts',
         'android/app/src/test/java/local/lazywolf/client/BrowserScrollCheck.java',
         'android/app/src/test/java/local/lazywolf/client/DeviceAccessCheck.java',
         'android/build.gradle.kts', 'android/settings.gradle.kts', 'android/gradle.properties',
@@ -76,6 +77,34 @@ function Get-SourceFingerprint {
     }
     if ($lines.Count -eq 0) { throw 'No source inputs found.' }
     return @{ hash = Get-TextHash ($lines -join "`n"); count = $lines.Count }
+}
+
+function Test-AndroidLicenseAssets([string]$Apk) {
+    # Reject missing, stale, duplicate or mis-cased entries before copying a product.
+    $expected = [ordered]@{
+        'assets/licenses/LICENSE' = 'LICENSE'
+        'assets/licenses/THIRD-PARTY-NOTICES.txt' = 'THIRD-PARTY-NOTICES.txt'
+        'assets/licenses/zxing-LICENSE.txt' = 'android/app/src/main/assets/licenses/zxing-LICENSE.txt'
+        'assets/licenses/zxing-NOTICE.txt' = 'android/app/src/main/assets/licenses/zxing-NOTICE.txt'
+        'assets/NOIR-NOTICE.txt' = 'internal/privacycatalog/assets/NOIR-NOTICE.txt'
+        'assets/privacy-rules.v2.json' = 'internal/privacycatalog/assets/privacy-rules.v2.json'
+    }
+    $archive = [IO.Compression.ZipFile]::OpenRead($Apk)
+    try {
+        foreach ($entry in $expected.Keys) {
+            $matchesInApk = @($archive.Entries | Where-Object { $_.FullName -eq $entry })
+            if ($matchesInApk.Count -ne 1 -or $matchesInApk[0].FullName -cne $entry -or !$matchesInApk[0].Length) {
+                throw "Expected one non-empty Android asset: $entry"
+            }
+            $stream = $matchesInApk[0].Open()
+            try { $hash = (Get-FileHash -Algorithm SHA256 -InputStream $stream).Hash }
+            finally { $stream.Dispose() }
+            if ($hash -ne (Get-FileHash -LiteralPath (Join-Path $repo $expected[$entry]) -Algorithm SHA256).Hash) {
+                throw "Android asset does not match its source: $entry"
+            }
+        }
+    } finally { $archive.Dispose() }
+    Write-Output 'APK project license, third-party notices and privacy rules verified.'
 }
 
 function Test-NativePackage([string]$AarNative, [string]$MergedNative, [string]$StrippedNative,
@@ -263,8 +292,9 @@ try {
     $previewCheck = Join-Path $android 'app\src\test\java\local\lazywolf\client\scan\PreviewTransformCheck.java'
     Invoke-Checked (Join-Path $JavaPath 'bin\java.exe') @('-cp', $compiled, $previewCheck)
 
+    $apk = Join-Path $appBuildDir "outputs\apk\$variant\app-$variant.apk"
+    Test-AndroidLicenseAssets $apk
     if ($Release) {
-        $apk = Join-Path $appBuildDir 'outputs\apk\release\app-release.apk'
         Invoke-Checked (Join-Path $buildTools 'zipalign.exe') @('-c', '-P', '16', '4', $apk)
         Invoke-Checked (Join-Path $buildTools 'apksigner.bat') @('verify', '--verbose', '--print-certs', $apk)
         $badging = @(& (Join-Path $buildTools 'aapt.exe') dump badging $apk)
@@ -302,6 +332,7 @@ try {
         $mergedNative = Join-Path $appBuildDir "intermediates\merged_native_libs\release\mergeReleaseNativeLibs\out\lib\$nativeAbi\libgojni.so"
         $strippedNative = Join-Path $appBuildDir "intermediates\stripped_native_libs\release\stripReleaseDebugSymbols\out\lib\$nativeAbi\libgojni.so"
         $nativeHashes = Test-NativePackage $nativeFile $mergedNative $strippedNative $apkNative $readelf
+        Assert-ReleaseNotices @($apk)
         Assert-DistributionBytes @($apk)
         # Only the newest release APK is kept: earlier release versions are removed.
         $androidReleaseRoot = Split-Path -Parent $outputDir
@@ -339,7 +370,6 @@ try {
         Write-Output "SHA256: $($manifest.apk_sha256)"
         Write-Output 'Go Android build/vet, dependency isolation, lint, ELF, APK alignment and APK signature verified.'
     } else {
-        $apk = Join-Path $appBuildDir 'outputs\apk\debug\app-debug.apk'
         $testApk = Join-Path $appBuildDir 'outputs\apk\androidTest\debug\app-debug-androidTest.apk'
         Invoke-Checked (Join-Path $buildTools 'zipalign.exe') @('-c', '-P', '16', '4', $apk)
         if ($WindowAcceptance) {

@@ -13,12 +13,59 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+	legal "lazywolf"
 	"lazywolf/internal/clientsvc"
 	"lazywolf/internal/desktop"
 	"lazywolf/internal/ota"
 	"lazywolf/internal/otawindows"
 	"lazywolf/internal/version"
 )
+
+func TestHiddenDesktopOfflineLicenses(t *testing.T) {
+	err := run(t.TempDir(), true, func(a *application) error {
+		style := func(id int) uintptr {
+			v, _, _ := user.NewProc("GetWindowLongW").Call(a.controls[id], ^uintptr(15))
+			return v
+		}
+		if style(idNavLicenses)&0x10000000 == 0 || !enabledNow(a.controls[idNavLicenses]) ||
+			textOf(a.controls[idNavLicenses], 64) != "开源许可" || style(idLicenseText)&0x10000000 != 0 {
+			return fmt.Errorf("missing license entry or exposed document before opening")
+		}
+		a.command(idNavLicenses, 0)
+		const reader = 0x10000000 | 0x200000 | 0x800 | 0x4 // visible, vertical scroll, read-only, multiline
+		if a.page != "licenses" || a.working || style(idLicenseText)&reader != reader {
+			return fmt.Errorf("expected a local, read-only, scrollable license page")
+		}
+		h := a.controls[idLicenseText]
+		for _, tc := range []struct {
+			tab int
+			doc string
+		}{{idLicenseProject, legal.License}, {idLicenseThirdParty, legal.ThirdPartyNotices}, {idLicenseProject, legal.License}} {
+			if tc.tab != a.licenseTab {
+				a.command(tc.tab, 0)
+			}
+			lf := func(s string) string { return strings.ReplaceAll(s, "\r\n", "\n") }
+			if a.licenseTab != tc.tab || tc.doc == "" || lf(textOf(h, len(tc.doc)*2)) != lf(tc.doc) {
+				return fmt.Errorf("missing or truncated license for tab %d", tc.tab)
+			}
+			sendMessage.Call(h, 0xb6, 0, 20)                // EM_LINESCROLL
+			before, _, _ := sendMessage.Call(h, 0xce, 0, 0) // EM_GETFIRSTVISIBLELINE
+			a.render()
+			after, _, _ := sendMessage.Call(h, 0xce, 0, 0)
+			if before == 0 || after != before {
+				return fmt.Errorf("reading position changed on render, tab %d", tc.tab)
+			}
+		}
+		a.command(2, 0) // Escape
+		if a.page != "home" || style(idLicenseText)&0x10000000 != 0 || enabledNow(a.controls[idLicenseThirdParty]) {
+			return fmt.Errorf("license controls survived back navigation")
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
 
 func TestHiddenDesktopUpdateEntryAndFeedback(t *testing.T) {
 	err := run(t.TempDir(), true, func(a *application) error {
@@ -599,15 +646,24 @@ func TestHiddenHomeFitsCompactWorkAreas(t *testing.T) {
 				}
 				return nil
 			}
-			if err := checkControls([]int{idConnect, idAdvanced, idOpen, idCopy, idRefresh, idNavHome, idShare, idUpdate, idPhonePrivacy, idAdd}); err != nil {
+			if err := checkControls([]int{idConnect, idAdvanced, idOpen, idCopy, idRefresh, idNavHome, idShare, idUpdate, idNavLicenses, idPhonePrivacy, idAdd}); err != nil {
 				return err
 			}
 			if controlRect(idConnect).right >= controlRect(idAdvanced).left {
 				return fmt.Errorf("connection actions overlap at %d DPI", size.dpi)
 			}
-			if controlRect(idAdd).right > origin.x+a.s(224) || controlRect(idUpdate).right > origin.x+a.s(224) ||
+			if controlRect(idAdd).right > origin.x+a.s(224) || controlRect(idNavLicenses).right > origin.x+a.s(224) ||
+				controlRect(idUpdate).right >= controlRect(idNavLicenses).left ||
 				controlRect(idAdd).bottom > origin.y+bounds.bottom {
 				return fmt.Errorf("sidebar navigation escapes its column at %d DPI", size.dpi)
+			}
+			a.command(idNavLicenses, 0)
+			if err := checkControls([]int{idBack, idLicenseProject, idLicenseThirdParty, idLicenseText}); err != nil {
+				return err
+			}
+			if controlRect(idLicenseProject).right >= controlRect(idLicenseThirdParty).left ||
+				controlRect(idLicenseThirdParty).bottom >= controlRect(idLicenseText).top {
+				return fmt.Errorf("license controls overlap at %d DPI", size.dpi)
 			}
 			a.page = "purpose"
 			a.purpose.ready, a.purpose.state.Purpose, a.purpose.state.CanOffice = true, "legacy", true
@@ -721,6 +777,7 @@ func TestEnterUsesCurrentServiceAndPageAction(t *testing.T) {
 	}{
 		{"home", idProfiles, idConnect}, {"home", idServices, idOpen}, {"home", idCopy, idCopy},
 		{"home", idUpdate, idUpdate}, {"update", idUpdate, idUpdateAction}, {"update", idUpdateAction, idUpdateAction}, {"update", idBack, idBack},
+		{"home", idNavLicenses, idNavLicenses}, {"licenses", idLicenseText, 0}, {"licenses", idLicenseThirdParty, idLicenseThirdParty},
 		{"settings", idPurpose, idPurpose}, {"home", idShare, idShare}, {"share", idHostAction, idHostAction}, {"purpose", idPurposeCancel, idPurposeCancel}, {"purpose", 0, idPurposeRead},
 		{"add", idCode, idSubmit}, {"add", idBack, idBack}, {"advanced", idForwards, idSave}, {"home", idStartup, idStartup},
 		{"launch", idUsername, idLaunch}, {"launch", idPickIdentity, idPickIdentity},

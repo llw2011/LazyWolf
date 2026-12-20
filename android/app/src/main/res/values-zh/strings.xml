@@ -39,6 +39,9 @@
     <string name="core_unavailable">当前版本无法启动，请重新安装。</string>
     <string name="about_brand">懒狼 LazyWolf</string>
     <string name="about_body">版本 %1$s\n连接核心 %2$s\n\n作者 龙\n© 2026 龙</string>
+    <string name="open_source_license">开源许可</string>
+    <string name="third_party_notices">第三方版权声明</string>
+    <string name="license_unavailable">无法读取这份文档，请重新安装懒狼。</string>
     <string name="close">关闭</string>
     <string name="enter_code">输入邀请</string>
     <string name="enter_code_help">把完整邀请粘贴到下面。</string>

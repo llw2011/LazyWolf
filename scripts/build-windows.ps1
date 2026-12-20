@@ -98,7 +98,7 @@ function Get-SourceFingerprint {
     # explicitly so links are rejected before descending into them.
     $files = [Collections.Generic.List[string]]::new()
     $pending = [Collections.Generic.Stack[string]]::new()
-    foreach ($relative in @('go.mod', 'go.sum', 'scripts\build-windows.ps1', 'scripts\windows-publisher.ps1', 'scripts\verify-local-image.ps1')) {
+    foreach ($relative in @('go.mod', 'go.sum', 'licenses.go', 'LICENSE', 'THIRD-PARTY-NOTICES.txt', 'LICENSES\reviewed.sha256.txt', 'scripts\build-windows.ps1', 'scripts\windows-publisher.ps1', 'scripts\verify-local-image.ps1')) {
         $path = Join-Path $repo $relative
         Assert-NotLink $path
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw 'A required source input is missing.' }
@@ -206,6 +206,7 @@ try {
         foreach ($image in $images) { Set-StagedWindowsSignature $image $publisher }
         Assert-DistributionBytes $images -DesktopSetupPin $setupPin
     }
+    Assert-ReleaseNotices $images
     $sourceAfter = Get-SourceFingerprint
     $commitAfter = (Read-Checked $git @('rev-parse', 'HEAD') | Out-String).Trim()
     $statusAfter = @(Read-Checked $git @('status', '--porcelain=v1', '--untracked-files=normal'))

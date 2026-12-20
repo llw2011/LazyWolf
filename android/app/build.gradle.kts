@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 plugins {
     id("com.android.application")
@@ -149,15 +150,59 @@ android {
     }
 }
 
-// Acceptance artifacts are debug-only; never emit a normal-ID release under these properties.
+// Never register the repository root as an assets directory. Expose only the
+// two legal documents and check the resolved graph, including transitive JARs.
+abstract class PrepareLicenseAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val documents: ConfigurableFileCollection
+
+    @get:Input
+    abstract val modules: ListProperty<String>
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun prepare() {
+        val files = documents.files
+        val notices = files.single { it.name == "THIRD-PARTY-NOTICES.txt" }
+        val listed = notices.readLines().map { it.trim().substringBefore(' ') }.toSet()
+        val missing = modules.get().filterNot { it in listed }
+        check(missing.isEmpty()) { "Missing Android dependency notices: ${missing.joinToString()}" }
+        val directory = output.dir("licenses").get().asFile
+        files.forEach { it.copyTo(directory.resolve(it.name), overwrite = true) }
+    }
+}
+
+val mobileLibrary = file(if (emulatorAcceptance || privacyDnsLab) "libs/lwmobile-emulator.aar" else "libs/lwmobile.aar")
 androidComponents {
+    // Acceptance artifacts are debug-only; never emit a normal-ID release under these properties.
     beforeVariants(selector().withBuildType("release")) { variant ->
         if (uiAcceptance || privacyAcceptance || windowAcceptance) variant.enable = false
+    }
+    onVariants { variant ->
+        val coordinates = variant.runtimeConfiguration.incoming.artifacts.resolvedArtifacts.map { artifacts ->
+            artifacts.mapNotNull { artifact ->
+                val id = artifact.id.componentIdentifier
+                if (id is ModuleComponentIdentifier) {
+                    "${id.group}:${id.module}:${id.version}"
+                } else {
+                    check(artifact.file == mobileLibrary) { "Unreviewed Android library: ${artifact.file.name}" }
+                    null
+                }
+            }.distinct().sorted()
+        }
+        val prepare = tasks.register<PrepareLicenseAssets>("prepare${variant.name.replaceFirstChar { it.uppercase() }}LicenseAssets") {
+            documents.from(rootProject.file("../LICENSE"), rootProject.file("../THIRD-PARTY-NOTICES.txt"))
+            modules.set(coordinates)
+        }
+        checkNotNull(variant.sources.assets).addGeneratedSourceDirectory(prepare, PrepareLicenseAssets::output)
     }
 }
 
 dependencies {
-    implementation(files(if (emulatorAcceptance || privacyDnsLab) "libs/lwmobile-emulator.aar" else "libs/lwmobile.aar"))
+    implementation(files(mobileLibrary))
     implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.24")
     implementation("com.google.zxing:core:3.5.4")
 }

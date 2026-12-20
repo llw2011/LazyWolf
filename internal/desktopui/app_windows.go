@@ -57,8 +57,12 @@ const (
 	idHostAction   = 131
 	// Top-level sidebar navigation. idUpdate doubles as the sidebar entry and
 	// idUpdateAction is the primary action inside the update page.
-	idNavHome      = 320
-	idUpdateAction = 321
+	idNavHome           = 320
+	idUpdateAction      = 321
+	idNavLicenses       = 322
+	idLicenseProject    = 323
+	idLicenseThirdParty = 324
+	idLicenseText       = 325
 )
 
 const (
@@ -103,6 +107,7 @@ type application struct {
 	phone                                         phonePrivacyState
 	startup                                       startupState
 	update                                        updateState
+	licenseTab                                    int
 	purpose                                       purposeView
 	purposeWatch                                  *purposeSubscription
 	publish                                       publishView
@@ -237,6 +242,7 @@ func runWindow(dataDir string, hidden bool, inspect func(*application) error, ma
 			{idShare, "把这台电脑上的应用分享给当前网络，由管理员批准。"},
 			{idAdd, "断开当前连接后可添加其他网络。"},
 			{idUpdate, "检查客户端更新，或查看新版是否待启用。"},
+			{idNavLicenses, "离线查看懒狼许可和第三方版权声明。"},
 			{idLocalRoles, "查看或卸载这台电脑上的家庭主机和独立中继。"},
 			{idCreateNetwork, "单独管理本机的网络，与已加入的网络相互独立。"},
 			{idPublishRead, "重新检测本机应用并获取审批结果。"},
@@ -540,7 +546,7 @@ func (a *application) releaseGraphics() {
 }
 
 func (a *application) syncChildThemes() {
-	for _, id := range []int{idProfiles, idServices, idCode, idForwards, idPhonePackages, idPhoneDetails, idPublishList} {
+	for _, id := range []int{idProfiles, idServices, idCode, idForwards, idPhonePackages, idPhoneDetails, idPublishList, idLicenseText} {
 		if h := a.controls[id]; h != 0 {
 			applyExplorerScrollTheme(h, a.dark)
 		}
@@ -603,6 +609,7 @@ func (a *application) createControls(instance uintptr) error {
 		{idStartup, "开机自动连接"}, {idRemove, "移除连接"}, {idOpen, "打开应用"}, {idCopy, "复制地址"},
 		{idRefresh, "刷新"}, {idBack, "‹ 返回"}, {idSubmit, submitLabel}, {idSave, "保存设置"},
 		{idLaunch, "打开应用"}, {idPickIdentity, "选择文件…"}, {idUpdate, "检查更新"}, {idUpdateAction, "检查更新"},
+		{idNavLicenses, "开源许可"}, {idLicenseProject, "懒狼 · AGPL-3.0"}, {idLicenseThirdParty, "第三方声明"},
 		{idBrowserInsert, "填入"}, {idBrowserDelete, "退格"}, {idBrowserRetry, "重试"},
 		{idDashboardPreview, "快速预览"},
 		{idWebPick, "换浏览器"}, {idChrome, "Chrome"}, {idEdge, "Edge"}, {idWebCancel, "取消"},
@@ -645,6 +652,12 @@ func (a *application) createControls(instance uintptr) error {
 		return err
 	}
 	sendMessage.Call(a.controls[idIdentity], 0xc5, 32767, 0)
+	// Multiline, vertically scrollable and read-only. The notices exceed the
+	// default EDIT limit, so keep the entire embedded text selectable.
+	if err := makeControl(idLicenseText, "EDIT", "", 0x4|0x40|0x800|0x200000, 0); err != nil {
+		return err
+	}
+	sendMessage.Call(a.controls[idLicenseText], 0xc5, 0, 0)
 	sendMessage.Call(a.controls[idUsername], 0x1501, 1, uintptr(unsafe.Pointer(utf("远程电脑的用户名"))))
 	sendMessage.Call(a.controls[idBrowserText], 0x1501, 1, uintptr(unsafe.Pointer(utf("先点网页输入框，再在这里打字"))))
 	sendMessage.Call(a.controls[idIdentity], 0x1501, 1, uintptr(unsafe.Pointer(utf("尚未选择私钥文件"))))
@@ -691,14 +704,15 @@ func (a *application) layout() {
 	home := a.homeLayout()
 	x, rw := int32(260), w-296
 
-	// Sidebar: brand on top, a stable four-item navigation stack at the
+	// Sidebar: brand on top, a stable navigation stack at the
 	// bottom, and the saved connections under the "连接" entry.
 	const navX, navW = int32(16), int32(192)
 	side := a.sidebarGeometry()
 	a.position(idNavHome, navX, side.homeY, navW, side.navH)
 	a.position(idShare, navX, side.shareY, navW, side.navH)
 	a.position(idPhonePrivacy, navX, side.phoneY, navW, side.navH)
-	a.position(idUpdate, navX, side.updateY, navW, side.navH)
+	a.position(idUpdate, navX, side.updateY, 100, side.navH)
+	a.position(idNavLicenses, navX+104, side.updateY, navW-104, side.navH)
 	hasProfiles := len(a.snapshot.Profiles) > 0
 	listBottom := side.listBottom
 	if !hasProfiles {
@@ -756,6 +770,11 @@ func (a *application) layout() {
 	}
 	if a.page == "update" {
 		a.position(idUpdateAction, x, 208, 150, 42)
+	}
+	if a.page == "licenses" {
+		a.position(idLicenseProject, x, 112, 144, 36)
+		a.position(idLicenseThirdParty, x+154, 112, 112, 36)
+		a.position(idLicenseText, x+12, 174, rw-24, h-218)
 	}
 	a.position(idCode, x+10, 174, max(80, rw-20), 30)
 	a.position(idSubmit, x, 256, 160, 42)
@@ -955,8 +974,10 @@ func (a *application) render() {
 		}
 		show := false
 		switch id {
-		case idNavHome, idShare, idPhonePrivacy, idUpdate:
+		case idNavHome, idShare, idPhonePrivacy, idUpdate, idNavLicenses:
 			show = true
+		case idLicenseProject, idLicenseThirdParty, idLicenseText:
+			show = a.page == "licenses"
 		case idUpdateAction:
 			show = a.page == "update" && (!a.update.needsReopen() || !active)
 		case idAdd:
@@ -1013,9 +1034,8 @@ func (a *application) render() {
 			show = a.page == "launch" && a.launchKind() == "ssh" && a.customIdentity()
 		}
 		visible(h, show)
-		if id == idNavHome || id == idShare || id == idPhonePrivacy || id == idUpdate {
-			enabled(h, !busy)
-		} else if id >= idPurpose && id <= idPurposeCancel || id == idHostAction || id == idHostFile || id == idClearInvite || id == idCode || id >= idLocalRoles && id <= idHomeManager || id == idUpdateAction {
+		if id >= idPurpose && id <= idPurposeCancel || id == idHostAction || id == idHostFile || id == idClearInvite || id == idCode ||
+			id >= idLocalRoles && id <= idHomeManager || id == idUpdateAction || id >= idLicenseProject && id <= idLicenseText {
 			enabled(h, show && !busy)
 		} else {
 			enabled(h, !busy)
@@ -1158,7 +1178,7 @@ func (a *application) render() {
 	a.renderPhone(busy)
 	a.renderPublish(busy)
 	// Native tab navigation follows child z-order, not painted coordinates.
-	order := []int{idNavHome, idShare, idPhonePrivacy, idUpdate}
+	order := []int{idNavHome, idShare, idPhonePrivacy, idUpdate, idNavLicenses}
 	switch a.page {
 	case "purpose":
 		order = append(order, idBack, idPurposeRead, idPurposeHome, idPurposeOffice, idPurposeCancel)
@@ -1166,6 +1186,8 @@ func (a *application) render() {
 		order = append(order, idBack, idPublishRead, idPublishPurpose, idPublishList, idPublishName, idPublishAction)
 	case "update":
 		order = append(order, idBack, idUpdateAction)
+	case "licenses":
+		order = append(order, idBack, idLicenseProject, idLicenseThirdParty, idLicenseText)
 	case "add":
 		order = append(order, idProfiles, idBack, idCode, idSubmit, idClearInvite)
 	case "advanced":
@@ -1254,7 +1276,7 @@ func (a *application) command(id, event int) {
 		}
 		return
 	}
-	if (id == idCode || id == idForwards || id == idUsername || id == idIdentity || id == idPublishName) && (event == 0x100 || event == 0x200) {
+	if (id == idCode || id == idForwards || id == idUsername || id == idIdentity || id == idPublishName || id == idLicenseText) && (event == 0x100 || event == 0x200) {
 		invalidateRect.Call(a.hwnd, 0, 0)
 		return
 	}
@@ -1330,6 +1352,8 @@ func (a *application) command(id, event int) {
 		a.openUpdate()
 	case idUpdateAction:
 		a.updateAction()
+	case idNavLicenses, idLicenseProject, idLicenseThirdParty:
+		a.showLicense(id)
 	case idPurpose, idPurposeRead, idPurposeHome, idPurposeOffice, idPurposeCancel:
 		a.purposeAction(id)
 	case 2: // Escape/IDCANCEL generated by dialog navigation
@@ -1570,8 +1594,8 @@ func (a *application) primaryAction(focusID int) int {
 			return idBrowserInsert
 		}
 	}
-	if focusID == idClearInvite {
-		return idClearInvite
+	if focusID == idClearInvite || focusID == idNavLicenses {
+		return focusID
 	}
 	if focusID == idBack && a.page != "home" {
 		return idBack
@@ -1597,6 +1621,12 @@ func (a *application) primaryAction(focusID int) int {
 		return idPurposeRead
 	case "update":
 		return idUpdateAction
+	case "licenses":
+		switch focusID {
+		case idNavHome, idShare, idPhonePrivacy, idUpdate, idLicenseProject, idLicenseThirdParty:
+			return focusID
+		}
+		return 0
 	case "add":
 		return idSubmit
 	case "share":
@@ -1845,6 +1875,10 @@ func (a *application) paintContents(dc uintptr) {
 		write(title, x, 142, w, 28, a.strongFont, ink)
 		write(detail, x, 176, w, 26, a.font, muted)
 		write(hint, x, 206, w, 42, a.smallFont, muted)
+	case "licenses":
+		write("开源许可", x, 66, w, 34, a.titleFont, ink)
+		paintEditFrame(x, 164, w, a.height-198, idLicenseText)
+		return
 	case "update":
 		write("检查更新", x, 66, w, 34, a.titleFont, ink)
 		write(desktopAttribution, x, 104, w, 22, a.smallFont, muted)
@@ -2095,10 +2129,11 @@ func (a *application) draw(d *drawItem) {
 	ink := a.kumo.textStrong
 	muted := a.kumo.textSubtle
 	id := int(d.controlID)
+	nav := id == idNavHome || id == idShare || id == idPhonePrivacy || id == idUpdate || id == idNavLicenses
 	background := a.kumo.canvas
 	welcome := a.page == "home" && len(a.snapshot.Profiles) == 0
 	switch {
-	case id == idNavHome || id == idShare || id == idPhonePrivacy || id == idUpdate || id == idProfiles || id == idAdd && !welcome:
+	case nav || id == idProfiles || id == idAdd && !welcome:
 		background = a.kumo.elevated
 	case welcome && (id == idAdd || id == idHomeManager || id == idCreateNetwork || id == idLocalRoles):
 		background = a.kumo.base
@@ -2107,9 +2142,9 @@ func (a *application) draw(d *drawItem) {
 	}
 	fillRect.Call(d.dc, uintptr(unsafe.Pointer(&box)), background)
 	if d.controlType == 4 { // ODT_BUTTON
-		nav := id == idNavHome || id == idShare || id == idPhonePrivacy || id == idUpdate
 		navActive := (id == idNavHome && isConnectPage(a.page)) || (id == idShare && (a.page == "share" || a.page == "publish")) ||
-			(id == idPhonePrivacy && strings.HasPrefix(a.page, "phone")) || (id == idUpdate && a.page == "update")
+			(id == idPhonePrivacy && strings.HasPrefix(a.page, "phone")) || (id == idUpdate && a.page == "update") ||
+			(id == idNavLicenses && a.page == "licenses")
 		primary := false
 		switch {
 		case welcome:
@@ -2122,6 +2157,8 @@ func (a *application) draw(d *drawItem) {
 			primary = id == idHostAction
 		case a.page == "update":
 			primary = id == idUpdateAction
+		case a.page == "licenses":
+			primary = id == a.licenseTab
 		case a.page == "launch":
 			primary = id == idLaunch
 		case a.page == "advanced":

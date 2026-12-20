@@ -35,7 +35,7 @@
 
 ```sh
 mkdir -m 700 "$HOME/lazywolf-relay-data"
-./lazywolf-relay-0.1.69-linux-amd64 \
+./lazywolf-relay-0.1.70-linux-amd64 \
   -data "$HOME/lazywolf-relay-data" \
   -control-address 203.0.113.10:39743 \
   -public-address 203.0.113.10:39744 \

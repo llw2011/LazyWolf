@@ -290,7 +290,7 @@ func TestExternalEntryIsolation(t *testing.T) {
 			t.Fatalf("device route returned HTTP %d, want %d", w.Code, code)
 		}
 	}
-	for _, path := range []string{"/", "/lazywolf/", "/app.js", "/api/setup", "/api/login", "/api/session",
+	for _, path := range []string{"/", "/lazywolf/", "/lazywolf/admin/", "/app.js", "/api/setup", "/api/login", "/api/session",
 		"/api/devices", "/api/settings", "/api/updates", "/api/status", "/api/agents", "/api/device/services/",
 		"/lazywolf/api/settings", "/api/device/services/../login", consoleMount + claim.Path} {
 		check("GET", path, 404, func(r *http.Request) {

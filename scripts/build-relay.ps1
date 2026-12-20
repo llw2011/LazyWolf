@@ -46,7 +46,9 @@ try {
         $hash = (Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash
         [pscustomobject]@{file=$file;sha256=$hash}
     })
-    Assert-DistributionBytes @($files | ForEach-Object { Join-Path $stage $_.file })
+    $images = @($files | ForEach-Object { Join-Path $stage $_.file })
+    if ($Product -eq 'relay') { Assert-ReleaseNotices $images }
+    Assert-DistributionBytes $images
     $headAfter = (git -C $repo rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0 -or $revision -ne $headAfter) { throw 'Build revision changed' }
     $after = @(git -C $repo status --porcelain=v1)

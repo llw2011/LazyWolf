@@ -1,10 +1,14 @@
 package local.lazywolf.client
 
 import android.test.ActivityInstrumentationTestCase2
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inspector.WindowInspector
+import android.widget.Button
 import android.widget.EditText
+import android.widget.ScrollView
 import android.widget.TextView
 import java.net.URLEncoder
 import java.util.concurrent.CountDownLatch
@@ -46,6 +50,35 @@ class MainActivitySmokeTest : ActivityInstrumentationTestCase2<MainActivity>(Mai
             }
         } finally {
             super.tearDown()
+        }
+    }
+
+    fun testOfflineLicensesBeforeJoiningANetwork() {
+        if (Build.VERSION.SDK_INT < 29) return // WindowInspector requires Android 10.
+        onMain { assertTrue(screen.findViewById<View>(R.id.about).performClick()) }
+        for ((label, asset) in listOf(
+            R.string.open_source_license to "LICENSE",
+            R.string.third_party_notices to "THIRD-PARTY-NOTICES.txt"
+        )) {
+            val expected = screen.assets.open("licenses/$asset").bufferedReader().use { it.readText() }
+            assertTrue(expected.isNotBlank())
+            onMain {
+                val controls = arrayListOf<View>()
+                WindowInspector.getGlobalWindowViews().forEach {
+                    it.findViewsWithText(controls, screen.getString(label), View.FIND_VIEWS_WITH_TEXT)
+                }
+                assertTrue(controls.single { it is Button && it.isShown }.performClick())
+            }
+            onMain {
+                val matches = arrayListOf<View>()
+                WindowInspector.getGlobalWindowViews().forEach {
+                    it.findViewsWithText(matches, expected.trim().take(24), View.FIND_VIEWS_WITH_TEXT)
+                }
+                val content = matches.filterIsInstance<TextView>().single { it.text.toString() == expected }
+                assertTrue(content.isTextSelectable)
+                assertTrue((content.parent as ScrollView).canScrollVertically(1))
+                assertTrue(content.rootView.findViewById<Button>(android.R.id.button1).performClick())
+            }
         }
     }
 

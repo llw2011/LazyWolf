@@ -16,6 +16,7 @@
       console-layout  responsive console and dialog checks on loopback
       console-agent  real HTTPS console, headless skill download and separate reader on loopback
       website  check the homepage, download hashes and responsive layout on loopback
+      notices  check reviewed licenses and declared dependencies
       distribution  offline privacy and consistency checks for the release files
       official-feed  package both signed updates and verify over loopback HTTPS
       publisher  verify the feed and enforce Windows publisher signatures
@@ -52,7 +53,7 @@
 [CmdletBinding()]
 param(
     [ValidateSet(
-        'verify', 'test', 'console', 'console-apps-visual', 'console-layout', 'console-agent', 'website', 'distribution', 'relay', 'relay-check', 'windows', 'server', 'desktop', 'installer', 'installer-check', 'host-bootstrap', 'host-bootstrap-check', 'android', 'mesh-lab', 'all', 'ota', 'ota-key', 'ota-lab', 'ota-qr', 'desktop-update-lab', 'official-feed', 'publisher', 'publisher-test', 'publisher-init')]
+        'verify', 'test', 'console', 'console-apps-visual', 'console-layout', 'console-agent', 'website', 'notices', 'distribution', 'relay', 'relay-check', 'windows', 'server', 'desktop', 'installer', 'installer-check', 'host-bootstrap', 'host-bootstrap-check', 'android', 'mesh-lab', 'all', 'ota', 'ota-key', 'ota-lab', 'ota-qr', 'desktop-update-lab', 'official-feed', 'publisher', 'publisher-test', 'publisher-init')]
     [string]$Target = 'verify',
 
     # Passed to scripts\build-android.ps1: sign a release APK.
@@ -203,6 +204,10 @@ function Get-DesktopSetupPin($Info) {
     return $Info.host_setup_url_sha256
 }
 
+function Assert-ReleaseNotices([string[]]$Files = @()) {
+    Invoke-Go (@('run','./tools/noticecheck') + $Files)
+}
+
 function Assert-DistributionBytes([string[]]$Files, [string]$DesktopSetupPin = '') {
     $scan = @('run', './tools/distcheck')
     if ($DesktopSetupPin) { $scan += "--desktop-setup-pin=$DesktopSetupPin" }
@@ -223,7 +228,12 @@ function Invoke-Android([switch]$Release, [switch]$Online, [switch]$Emulator) {
     if ($LASTEXITCODE -ne 0) { throw "build-android.ps1 failed with exit code $LASTEXITCODE." }
 }
 
+if ($Target -in 'verify','notices','website','installer','installer-check','host-bootstrap','android','all','windows','relay','desktop','server','distribution','ota','publisher','official-feed') {
+    Assert-ReleaseNotices
+}
+
 switch ($Target) {
+    'notices' { Invoke-Go @('test','./tools/noticecheck') }
     'official-feed' {
         Invoke-Script 'check-distribution.ps1' @{RequireFeed = $true}
     }
@@ -282,6 +292,7 @@ switch ($Target) {
             $inputFile = Get-Item -LiteralPath (Join-Path $dir $file)
             if (($inputFile.Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Get-FileHash -LiteralPath $inputFile.FullName).Hash -ne $digest) { throw 'Unexpected artifact' }
             $setupPin = if ($part -eq 'desktop') { Get-DesktopSetupPin $info } else { '' }
+            Assert-ReleaseNotices @($inputFile.FullName)
             Assert-DistributionBytes @($inputFile.FullName) -DesktopSetupPin $setupPin
             Invoke-Go @('run','./tools/otapack',$product,$v,$code,$inputFile.FullName,$digest)
         }

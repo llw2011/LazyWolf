@@ -61,4 +61,6 @@ See the [component versions](internal/version/release.properties) and follow the
 
 Copyright © 2026 龙 and LazyWolf contributors.
 
-LazyWolf’s original code and documentation are licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (AGPL-3.0-only). Earlier releases retain their original terms. Third-party materials retain their own licenses, including the [NOIR attribution](internal/privacycatalog/assets/NOIR-NOTICE.txt).
+LazyWolf’s original code and documentation are licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (AGPL-3.0-only). Earlier releases retain their original terms. Third-party materials retain their own licenses. See [Third-party notices](THIRD-PARTY-NOTICES.txt) for the original credits and terms, including [NOIR](internal/privacycatalog/assets/NOIR-NOTICE.txt), WireGuard, gVisor and ZXing.
+
+Open **开源许可** on the Windows desktop or **About LazyWolf → Open source license** on Android to read them offline. The home host and relay also support `--licenses`.

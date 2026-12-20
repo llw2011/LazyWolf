@@ -37,7 +37,7 @@ func loadHomepage(dir string) string {
 	}
 	target := strings.TrimSpace(strings.TrimPrefix(string(b), "\uFEFF"))
 	u, err := url.Parse(target)
-	if err != nil || target != "https://"+u.Host+"/lazywolf/home/" {
+	if err != nil || target != "https://"+u.Host+"/lazywolf/" {
 		return ""
 	}
 	origin := "https://" + u.Host
@@ -50,13 +50,13 @@ func loadHomepage(dir string) string {
 	return target
 }
 
-var homepageAnchors = regexp.MustCompile(`(?s)<a\b[^>]* href="/lazywolf/home/"[^>]*>.*?</a>`)
+var homepageAnchors = regexp.MustCompile(`(?s)<a\b[^>]* href="/lazywolf/"[^>]*>.*?</a>`)
 
 func linkHomepage(data []byte, target string) []byte {
 	if target == "" {
 		return homepageAnchors.ReplaceAll(data, nil)
 	}
-	return bytes.ReplaceAll(data, []byte(`href="/lazywolf/home/"`), []byte(`href="`+html.EscapeString(target)+`"`))
+	return bytes.ReplaceAll(data, []byte(`href="/lazywolf/"`), []byte(`href="`+html.EscapeString(target)+`"`))
 }
 
 //go:embed static

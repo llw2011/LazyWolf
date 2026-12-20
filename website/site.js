@@ -192,6 +192,38 @@ for (const dialog of document.querySelectorAll("dialog")) {
   });
 }
 
+// Load the same plain text as the download, and only when readers ask for it.
+document.querySelector('[data-show="license"]').hidden = false;
+const notices = document.getElementById("notices");
+notices.addEventListener("toggle", async () => {
+  const body = notices.querySelector("pre");
+  if (!notices.open || !body.hidden || notices.hasAttribute("aria-busy")) return;
+  const status = notices.querySelector('[role="status"]');
+  const fallback = notices.querySelector("a");
+  notices.setAttribute("aria-busy", "true");
+  status.textContent = "正在读取声明…";
+  fallback.hidden = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(document.querySelector("#license a[download]").href, {
+      credentials: "omit", redirect: "error", cache: "no-cache", signal: controller.signal,
+    });
+    if (!response.ok || response.headers.get("content-type")?.includes("text/html")) throw new Error();
+    const text = await response.text();
+    if (!text.trim()) throw new Error();
+    body.textContent = text;
+    body.hidden = false;
+    status.textContent = "";
+  } catch {
+    status.textContent = "暂时无法读取，重新展开可重试。";
+    fallback.hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    notices.removeAttribute("aria-busy");
+  }
+});
+
 // Keep the native disclosures on small screens and when JavaScript is off.
 // Move the answers, including their guide buttons, so both layouts share one source.
 function setupFAQ() {

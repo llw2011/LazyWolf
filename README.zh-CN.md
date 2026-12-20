@@ -61,4 +61,6 @@ Android 10 及以上可以单独限制某个应用联网，其他应用照常使
 
 版权所有 © 2026 龙及懒狼贡献者。
 
-本版原创代码和文档采用 [GNU Affero 通用公共许可证第 3 版](LICENSE)（仅限该版本，AGPL-3.0-only）。历史版本沿用发布时的许可。第三方材料保留各自的许可与署名，详见 [NOIR 声明](internal/privacycatalog/assets/NOIR-NOTICE.txt)。
+本版原创代码和文档采用 [GNU Affero 通用公共许可证第 3 版](LICENSE)（仅限该版本，AGPL-3.0-only）。历史版本沿用发布时的许可。第三方材料保留各自的许可与署名。感谢 [NOIR](internal/privacycatalog/assets/NOIR-NOTICE.txt)、WireGuard、gVisor、ZXing 等项目，详见[第三方版权声明](THIRD-PARTY-NOTICES.txt)。
+
+在 Windows 客户端点「开源许可」，或在安卓端打开「关于懒狼 → 开源许可」，即可离线查看全文。家庭主机和独立中继也支持 `--licenses`。

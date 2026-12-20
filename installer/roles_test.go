@@ -55,6 +55,10 @@ func TestSetupRolePayloads(t *testing.T) {
 		switch section {
 		case "[Files]":
 			switch {
+			case line == `Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion`:
+				counts["license"]++
+			case line == `Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion`:
+				counts["notices"]++
 			case strings.Contains(line, "Flags: dontcopy"):
 				if !strings.Contains(line, `DestName: "lw-preflight.exe"`) && !strings.Contains(line, `DestName: "lw-relay-check.exe"`) &&
 					!strings.HasPrefix(line, `Source: "{#SourceDesktopExe}"; DestName: "lw-role-check.exe"; Flags: dontcopy`) {
@@ -78,7 +82,7 @@ func TestSetupRolePayloads(t *testing.T) {
 			}
 		}
 	}
-	if counts["relay"] != 1 || counts["host"] != 1 || counts["join"] != 1 {
+	if counts["license"] != 1 || counts["notices"] != 1 || counts["relay"] != 1 || counts["host"] != 1 || counts["join"] != 1 {
 		t.Fatalf("unexpected payloads: %v", counts)
 	}
 }

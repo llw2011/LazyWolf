@@ -29,15 +29,20 @@ async function file(name) {
 }
 
 // Serve a verified snapshot only. No filesystem lookup from HTTP input.
+const sitePath = "/lazywolf/";
 const assets = new Map();
 for (const [name, type] of Object.entries({
   "index.html": "text/html; charset=utf-8", "site.css": "text/css; charset=utf-8",
   "site.js": "text/javascript; charset=utf-8", "wolf.svg": "image/svg+xml", "home.svg": "image/svg+xml",
 })) {
-  assets.set("/website/" + name, { type, data: await file("website/" + name) });
+  assets.set(sitePath + name, { type, data: await file("website/" + name) });
 }
-assets.set("/website/", assets.get("/website/index.html"));
+assets.set(sitePath, assets.get(sitePath + "index.html"));
 const projectLicense = (await file("LICENSE")).toString("utf8").replaceAll("\r\n", "\n").trimEnd();
+const noticeName = "THIRD-PARTY-NOTICES.txt";
+const noticePath = sitePath + noticeName;
+const notices = { type: "text/plain; charset=utf-8", data: await file(noticeName) };
+assets.set(noticePath, notices);
 const repository = "https://github.com/llw2011/LazyWolf";
 const roles = { host: ["windows"], guest: ["windows", "android"], relay: ["windows", "linux"] };
 const labels = { windows: /Windows/i, android: /Android|安卓/i, linux: /Linux/i };
@@ -79,13 +84,13 @@ for (const [platform, product] of [["windows", "installer"], ["android", "androi
   const data = await file(dir + name);
   const sha256 = createHash("sha256").update(data).digest("hex");
   assert.equal(sha256, expected.toLowerCase(), name);
-  const url = "/" + dir + name;
+  const url = sitePath + dir + name;
   assets.set(url, { data, name, type: platform === "android" ? "application/vnd.android.package-archive" : "application/octet-stream" });
   packages[platform] = { version, url, sha256, size: data.length, desktop: info.desktopVersion, host: info.serverVersion, relay: info.relayVersion };
 }
 
 for (const name of ["site.css", "site.js"]) {
-  const key = "/website/" + name;
+  const key = sitePath + name;
   assets.set(key + "?v=" + packages.windows.version, assets.get(key));
 }
 const headers = { "x-lw-fixture": randomBytes(24).toString("hex") };
@@ -263,7 +268,7 @@ async function verifyPage(session, origin, size, motionOnly = false) {
   });
   await send("Emulation.setDeviceMetricsOverride", { width, height, mobile, deviceScaleFactor: 1 });
   await send("Emulation.setTouchEmulationEnabled", { enabled: mobile });
-  const url = origin + "/website/";
+  const url = origin + sitePath;
   await Promise.all([wait("Page.loadEventFired"), send("Page.navigate", { url })]);
   async function paint() {
     await evaluate(`(async () => {
@@ -301,6 +306,12 @@ async function verifyPage(session, origin, size, motionOnly = false) {
     };
   })()`);
   assert.equal(info.url, url);
+  assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll("a[href='admin/']"), a =>
+    [a.closest("footer") !== null, a.textContent.trim(), a.href])`), [[true, "本站管理", url + "admin/"]]);
+  assert(await evaluate(`Array.from(document.querySelectorAll("a[download]")).every(a =>
+    a.href === new URL("THIRD-PARTY-NOTICES.txt", location.href).href ||
+    a.href.startsWith(new URL("artifacts/releases/", location.href).href))`),
+    "all downloads should resolve inside the site, including the host-only package");
   assert.equal(info.width, width, "missing responsive viewport");
   assert(info.anchors > 0 && info.questions > 0 && info.images >= 2 && info.css > 0);
   assert.deepEqual(info.missing, [], "broken section links");
@@ -536,6 +547,7 @@ async function verifyPage(session, origin, size, motionOnly = false) {
       "wrong guide for " + role);
     if (role === "host") {
       assert(state.text.includes("提供家里的应用") && state.text.includes("邀请设备"));
+      assert(state.text.includes("在家庭主机的开始菜单打开「懒狼管理」"));
       assert(state.text.includes("一个网络只需一台家庭主机") && state.text.includes("加入已有网络"));
       assert(state.text.includes("网络与证书信息") && state.text.includes("home.example.com:51888"),
         "missing direct connection address guidance");
@@ -931,6 +943,8 @@ async function verifyPage(session, origin, size, motionOnly = false) {
   await closeRelay();
   const badge = 'footer [data-show="license"]';
   const license = await openDialog(badge, "license");
+  assert.equal(license.title, "开源许可与致谢");
+  assert(license.text.includes("ZXing") && license.text.includes("NOIR"));
   assert(license.text.includes("AGPL-3.0-only") && license.text.includes("对应源码"));
   assert(projectLicense.startsWith("GNU AFFERO GENERAL PUBLIC LICENSE"));
   assert(projectLicense.includes("13. Remote Network Interaction"));
@@ -944,6 +958,40 @@ async function verifyPage(session, origin, size, motionOnly = false) {
   await click("#license summary");
   assert.equal(await evaluate('document.querySelector("#license details[open] pre").textContent'), projectLicense);
   assert((await dialogState()).fits, "license text overflows at " + width);
+  await click("#license summary");
+  assert.equal(await evaluate('document.querySelector("#notices pre").textContent'), "");
+  const showNotices = async () => {
+    await click("#notices summary");
+    return evaluate(`new Promise(resolve => {
+      const region = document.getElementById("notices");
+      const watcher = new MutationObserver(done);
+      function done() {
+        if (region.querySelector("pre:not([hidden]), a:not([hidden])")) {
+          watcher.disconnect();
+          resolve(region.querySelector("pre").hidden ? "fallback" : "text");
+        }
+      }
+      watcher.observe(region, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
+      done();
+    })`);
+  };
+  if (name === "desktop") {
+    assets.delete(noticePath);
+    try {
+      assert.equal(await showNotices(), "fallback");
+      assert.equal(await evaluate('document.querySelector("#notices a").href'), repository + "/blob/main/" + noticeName);
+      await click("#notices summary");
+    } finally {
+      assets.set(noticePath, notices);
+    }
+  }
+  assert.equal(await showNotices(), "text");
+  assert.equal(await evaluate('document.querySelector("#notices pre").textContent'), notices.data.toString("utf8").replace(/^\uFEFF/, ""));
+  assert((await dialogState()).fits, "notices overflow at " + width);
+  await click("#notices summary");
+  const [download] = await Promise.all([wait("Browser.downloadWillBegin"), click("#license a[download]")]);
+  assert.equal(download.url, origin + noticePath);
+  assert.equal(download.suggestedFilename, noticeName);
   await closeDialog("license");
   assert(await evaluate('document.activeElement.matches(\'footer [data-show="license"]\')'));
   await evaluate('scrollTo({ top: document.body.scrollHeight, behavior: "instant" })');
@@ -964,7 +1012,8 @@ async function verifyPage(session, origin, size, motionOnly = false) {
   console.log(name + " " + width + "x" + height + " OK");
   return { name, width, height, scrollWidth, fullHeight, anchors: info.anchors, questions: info.questions,
     layout, fades, modes, guides, updates: true, privacy: true, agent: true, examples: ["file","pc","album","power"], roleShortcuts: true, recommendations,
-    repository, license: "AGPL-3.0-only", nativeDownloads: downloads, downloadHints: downloads.length };
+    repository, license: "AGPL-3.0-only", thirdPartyNotices: download.suggestedFilename,
+    nativeDownloads: downloads, downloadHints: downloads.length };
 }
 
 await mkdir(output, { recursive: true });
@@ -1008,7 +1057,7 @@ try {
   views.push(await verifyPage(session, "http://" + host, [1366, 768, false, "linux",
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36"]));
   assert.deepEqual(session.errors, []);
-  const report = { testedAt: new Date().toISOString(), path: "/website/", packages, views, motion };
+  const report = { testedAt: new Date().toISOString(), path: sitePath, packages, views, motion };
   await writeFile(path.join(output, "report.json"), JSON.stringify(report, null, 2) + "\n");
 } finally {
   if (chrome?.pid && chrome.exitCode === null && chrome.signalCode === null) {

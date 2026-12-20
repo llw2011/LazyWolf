@@ -21,6 +21,7 @@ import (
 	"syscall"
 	"time"
 
+	legal "lazywolf"
 	"lazywolf/internal/audit"
 	"lazywolf/internal/authguard"
 	"lazywolf/internal/claimuri"
@@ -60,6 +61,7 @@ Usage:
   lazywolf service check|ready|install|uninstall|start|stop|status ...
                                                              Windows service (LocalSystem; see 'lazywolf service help')
   lazywolf version
+  lazywolf --licenses                                        print all license texts offline
 
 -allow-lan serves the console over HTTPS with a self-signed certificate kept in the data dir
 (console-tls.crt, key sealed with DPAPI in console-tls.key.dpapi); its SHA-256 fingerprint is
@@ -87,6 +89,12 @@ WireGuard UDP port, MTU and address ranges come from state.json settings (defaul
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "--licenses" {
+		if err := legal.WriteLicenses(os.Stdout); err != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	if code, handled := maybeRunWindowsService(); handled {
 		os.Exit(code)
 	}
@@ -649,7 +657,7 @@ func doctorEngine(r store.Report, console uint16) {
 }
 
 // doctorLoginProtect lists which services get the strict new-connection
-// rate limit and why.
+// rate limit (plan 搂3.7) and why.
 func doctorLoginProtect(w io.Writer, svcs []store.Service, isLocal func(string) bool) {
 	fmt.Fprintf(w, "    strict rate limit (login-type services; auto for target ports %v on this host):\n", store.LoginPorts)
 	if len(svcs) == 0 {

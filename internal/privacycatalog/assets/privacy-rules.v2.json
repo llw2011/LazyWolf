@@ -64,7 +64,7 @@
       "confidence": "review-lead",
       "title": {"zh": "电信短信注册（华为）", "en": "Telecom SMS registration (Huawei)"},
       "reason": {"zh": "TelemetryCleaner 将此包列为短信注册组件。清单记录了卸载验证，未提供实际发出的短信。", "en": "TelemetryCleaner lists this package for SMS registration and reports uninstall verification. It provides no record of a sent message."},
-      "scope": {"zh": "上游清单列于华为及旧测试手机机型，未注明固件或应用版本。", "en": "Listed for Huawei and older Honor devices. Firmware and app versions are unspecified."},
+      "scope": {"zh": "上游清单列于华为及旧荣耀机型，未注明固件或应用版本。", "en": "Listed for Huawei and older Honor devices. Firmware and app versions are unspecified."},
       "impact": {"zh": "停用或卸载可能影响运营商注册。VPN 无法拦截短信。", "en": "Disabling or removing this app may affect carrier registration. A VPN cannot block SMS."},
       "source": {"name": "TelemetryCleaner · 运营商组件清单", "url": "https://github.com/Eynnzerr/TelemetryCleaner/blob/94aadefd6b1bec80552be86634acb1bc779375af/README.md#L43-L64"}
     },
@@ -73,9 +73,9 @@
       "package": "com.hihonor.android.AutoRegSms",
       "category": "carrier-registration",
       "confidence": "review-lead",
-      "title": {"zh": "电信短信注册（测试手机）", "en": "Telecom SMS registration (Honor)"},
+      "title": {"zh": "电信短信注册（荣耀）", "en": "Telecom SMS registration (Honor)"},
       "reason": {"zh": "TelemetryCleaner 将此包列为短信注册组件。清单记录了卸载验证，未提供实际发出的短信。", "en": "TelemetryCleaner lists this package for SMS registration and reports uninstall verification. It provides no record of a sent message."},
-      "scope": {"zh": "上游清单列于测试手机机型，未注明固件或应用版本。", "en": "Listed for Honor devices. Firmware and app versions are unspecified."},
+      "scope": {"zh": "上游清单列于荣耀机型，未注明固件或应用版本。", "en": "Listed for Honor devices. Firmware and app versions are unspecified."},
       "impact": {"zh": "停用或卸载可能影响运营商注册。VPN 无法拦截短信。", "en": "Disabling or removing this app may affect carrier registration. A VPN cannot block SMS."},
       "source": {"name": "TelemetryCleaner · 运营商组件清单", "url": "https://github.com/Eynnzerr/TelemetryCleaner/blob/94aadefd6b1bec80552be86634acb1bc779375af/README.md#L43-L64"}
     },

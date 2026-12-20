@@ -249,6 +249,7 @@ try {
     }
 
     # Check all locked images before Inno compresses them into the installer.
+    Assert-ReleaseNotices $payloads
     Assert-DistributionBytes $payloads -DesktopSetupPin $setupPin
     Write-Host "Compiling $component $Version..."
     & $iscc @signOptions @originOptions @roleOptions @(

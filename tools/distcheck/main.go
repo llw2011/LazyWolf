@@ -62,8 +62,8 @@ func fold(b []byte) {
 
 type findings map[string]bool
 
-var siteSuffix = newMarker("site-specific homepage", "/lazywolf/home/")
-var absoluteSite = regexp.MustCompile(`https?://[a-z0-9.:-]+/lazywolf/home/`)
+var siteSuffix = newMarker("site-specific homepage", "/lazywolf/")
+var absoluteSite = regexp.MustCompile(`https?://[a-z0-9.:-]+/lazywolf/`)
 var absoluteSiteWide = regexp.MustCompile("h\x00t\x00t\x00p\x00(s\x00)?:\x00/\x00/\x00([a-z0-9.:-]\x00)+" + regexp.QuoteMeta(string(siteSuffix.wide)))
 
 func (f findings) scan(data []byte, checks []marker) {

@@ -118,6 +118,8 @@ SetupFileCorrupt=安装包文件已损坏，请重新获取安装包。
 SetupFileCorruptOrWrongVer=安装包文件已损坏，或与当前 Windows 版本不兼容。请重新获取安装包。
 
 [Files]
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 ; Preflight uses the bundled helper, never an unknown executable found on disk.
 Source: "{#SourceExe}"; DestName: "lw-preflight.exe"; Flags: dontcopy
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "{#HostFile}"; Flags: ignoreversion; Check: IsHost

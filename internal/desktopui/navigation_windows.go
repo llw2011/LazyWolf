@@ -2,7 +2,41 @@
 
 package desktopui
 
-import "unsafe"
+import (
+	"strings"
+	"unsafe"
+
+	legal "lazywolf"
+)
+
+// The license page is independent of enrollment and the update service.
+// Set the text only on a tab change, so background status events preserve
+// both the selection and the scroll position of long documents.
+func (a *application) showLicense(id int) {
+	if id == idNavLicenses {
+		if a.page == "licenses" {
+			a.focus(idLicenseText)
+			return
+		}
+		id = idLicenseProject
+	} else if a.page != "licenses" {
+		return
+	}
+	if a.page != "licenses" || a.licenseTab != id {
+		doc := legal.License
+		if id == idLicenseThirdParty {
+			doc = legal.ThirdPartyNotices
+		}
+		a.page, a.licenseTab = "licenses", id
+		a.setNotice("")
+		a.render()
+		doc = strings.ReplaceAll(doc, "\r\n", "\n")
+		setText(a.controls[idLicenseText], strings.ReplaceAll(doc, "\n", "\r\n"))
+		invalidateRect.Call(a.controls[idLicenseProject], 0, 0)
+		invalidateRect.Call(a.controls[idLicenseThirdParty], 0, 0)
+	}
+	a.focus(idLicenseText)
+}
 
 func (a *application) showSettings() {
 	a.page = "settings"
