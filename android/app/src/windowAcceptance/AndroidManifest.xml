@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:name=".LazyWolfApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/window_acceptance_name"
+        android:localeConfig="@xml/locale_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.LazyWolf"
+        android:usesCleartextTraffic="false"
+        tools:ignore="UnusedAttribute">
+        <activity android:name=".WindowAcceptanceActivity" android:exported="true"
+            android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

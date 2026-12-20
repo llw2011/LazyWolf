@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="159" height="22" viewBox="0 0 159 22" role="img" aria-labelledby="title">
+  <title id="title">License: AGPL-3.0-only</title>
+  <rect width="159" height="22" rx="5" fill="#24292f"/>
+  <path d="M58 0h96a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H58Z" fill="#08766b"/>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11">
+    <text x="29" y="15">License</text>
+    <text x="108" y="15" font-weight="bold">AGPL-3.0-only</text>
+  </g>
+</svg>

@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9f7ff">
+  <meta name="theme-color" content="#0d1b26" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="用懒狼从手机连回家，打开家庭相册、远程操作电脑。开会忘带报价单？接入 Muse Agent，让它在你选的文件夹里找。下载 Windows 家庭主机、安卓客户端和独立中继。">
+  <title>懒狼 LazyWolf · 电脑在家，出门照样用</title>
+  <link rel="icon" href="wolf.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css?v=0.1.74">
+  <script src="site.js?v=0.1.74" defer></script>
+</head>
+<body id="top">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <!-- GitHub Invertocat, https://brand.github.com/foundations/logo -->
+  <symbol id="github" viewBox="0 0 98 96"><path fill="currentColor" d="M41.4395 69.3848C28.8066 67.8535 19.9062 58.7617 19.9062 46.9902C19.9062 42.2051 21.6289 37.0371 24.5 33.5918C23.2559 30.4336 23.4473 23.7344 24.8828 20.959C28.7109 20.4805 33.8789 22.4902 36.9414 25.2656C40.5781 24.1172 44.4062 23.543 49.0957 23.543C53.7852 23.543 57.6133 24.1172 61.0586 25.1699C64.0254 22.4902 69.2891 20.4805 73.1172 20.959C74.457 23.543 74.6484 30.2422 73.4043 33.4961C76.4668 37.1328 78.0937 42.0137 78.0937 46.9902C78.0937 58.7617 69.1934 67.6621 56.3691 69.2891C59.623 71.3945 61.8242 75.9883 61.8242 81.252L61.8242 91.2051C61.8242 94.0762 64.2168 95.7031 67.0879 94.5547C84.4102 87.9512 98 70.6289 98 49.1914C98 22.1074 75.9883 6.69539e-07 48.9043 4.309e-07C21.8203 1.92261e-07 -1.9479e-07 22.1074 -4.3343e-07 49.1914C-6.20631e-07 70.4375 13.4941 88.0469 31.6777 94.6504C34.2617 95.6074 36.75 93.8848 36.75 91.3008L36.75 83.6445C35.4102 84.2188 33.6875 84.6016 32.1562 84.6016C25.8398 84.6016 22.1074 81.1563 19.4277 74.7441C18.375 72.1602 17.2266 70.6289 15.0254 70.3418C13.877 70.2461 13.4941 69.7676 13.4941 69.1934C13.4941 68.0449 15.4082 67.1836 17.3223 67.1836C20.0977 67.1836 22.4902 68.9063 24.9785 72.4473C26.8926 75.2227 28.9023 76.4668 31.2949 76.4668C33.6875 76.4668 35.2187 75.6055 37.4199 73.4043C39.0469 71.7773 40.291 70.3418 41.4395 69.3848Z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" d="M2 4.6 10.4 3.5v7.7H2zm10-1.3L22 2v9.2H12zM2 12.8h8.4v7.7L2 19.4zm10 0h10V22l-10-1.3z"/></symbol>
+  <symbol id="android" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M1 18.7a11 11 0 0 1 5.6-9.3L4.7 6.1a.75.75 0 0 1 1.3-.7l2 3.4a11.8 11.8 0 0 1 8 0l2-3.4a.75.75 0 0 1 1.3.7l-1.9 3.3a11 11 0 0 1 5.6 9.3H1Zm6-5.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm10 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/></symbol>
+  <symbol id="invite" viewBox="0 0 72 72">
+    <path fill="#ffaa56" d="M6 28 35 7l31 21v31a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4Z"/>
+    <rect fill="#fffdf6" x="14" y="14" width="44" height="40" rx="5"/><path fill="#ff783a" stroke="none" d="M36 42C15 29 31 20 36 28c6-8 21 1 0 14Z"/>
+    <path fill="#ffad5d" d="M6 28 36 48 66 28v31q0 4-4 4H10q-4 0-4-4Z"/><path d="m8 61 21-17m35 17L43 44" fill="none"/>
+  </symbol>
+  <symbol id="home-server" viewBox="0 0 72 72">
+    <rect x="4" y="9" width="64" height="44" rx="6" fill="#ffb45f"/>
+    <path fill="#fffaf0" d="M10 15h52v32H10z"/><path d="M29 53 26 63H46L43 53M18 63H54"/>
+    <path d="M22 32 36 20 50 32M26 30V42H46V30" fill="#ffbe77"/>
+    <path d="M33 42V34H39V42" fill="#fff5dc"/>
+    <circle cx="57" cy="48" r="11" fill="#77c9a4"/><path fill="none" d="m52 48 4 4 6-8"/>
+  </symbol>
+  <symbol id="terminal" viewBox="0 0 24 24">
+    <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m7 0h4"/>
+    </g>
+  </symbol>
+  <symbol id="relay" viewBox="0 0 72 72">
+    <rect width="52" height="19" x="10" y="9" rx="5" fill="#add8e9"/><rect width="52" height="19" x="10" y="33" rx="5" fill="#ffb967"/>
+    <path d="M18 18h2m-2 24h2m19-24h14M39 42h14M36 52v11H15m21 0h21"/><circle cx="36" cy="63" r="5" fill="#fff"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+<div class="sky">
+  <header class="wrap">
+    <a class="brand" href="#top" aria-label="懒狼 LazyWolf 首页"><img src="wolf.svg" width="40" height="40" alt="">懒狼 <span>LazyWolf</span></a>
+    <nav aria-label="主要导航">
+      <a class="features-link" href="#features">能做什么</a>
+      <a href="#faq">常见问题</a>
+      <a class="repo" href="https://github.com/llw2011/LazyWolf" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看懒狼源码（新窗口）" title="在 GitHub 查看源码"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
+      <a class="small" href="#download"><svg aria-hidden="true"><use href="#down"/></svg>下载与安装</a>
+    </nav>
+  </header>
+  <svg class="hills" viewBox="0 0 1600 320" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <path id="pine" d="M0 0-15 35-8 33-25 64-15 62-34 96Q0 104 34 96L15 62 25 64 8 33 15 35Z"/>
+      <g id="grove">
+        <use href="#pine" transform="translate(8 0) scale(1.1)"/><use href="#pine" transform="translate(46 40) scale(.76)"/>
+        <use href="#pine" transform="translate(80 15) scale(.9)"/><use href="#pine" transform="translate(114 62) scale(.57)"/>
+      </g>
+    </defs>
+    <path fill="#dcecef" d="M0 50Q78 89 154 158L241 131Q270 118 294 142L358 199 671 173 1058 76 1290 225 1444 106Q1495 73 1527 102L1600 15V320H0Z"/>
+    <path fill="#c9e3e3" d="M0 107Q72 113 230 215Q386 184 571 231L1144 172 1390 186Q1514 100 1600 95V320H0Z"/>
+    <path fill="#b6d9c9" d="M0 194Q93 152 248 248L760 231 1220 250Q1488 127 1600 156V320H0Z"/>
+    <g fill="#91c2b2"><use href="#grove" transform="translate(5 120) scale(.9)"/><use href="#grove" transform="translate(1598 78) scale(-1 1)"/><use href="#grove" transform="translate(1460 138) scale(-.56 .56)"/></g>
+    <path fill="#d8eabe" d="M0 191Q275 281 579 248T1100 230Q1466 211 1600 166V320H0Z"/>
+    <path fill="#c4e0a2" d="M0 234Q261 184 610 302L1055 320Q1298 217 1600 202V320H0Z"/>
+    <path class="meadow" fill="#d8e9a8" d="M380 306Q651 189 813 155T1290 116Q1445 124 1600 217V320H380Z"/>
+    <path class="meadow" fill="#e9efb5" d="M465 313Q858 91 1243 172T1600 201V320H465Z"/>
+    <path fill="#edf2c8" d="M0 284Q390 208 770 260T1600 240V320H0Z"/>
+    <path fill="#fff" d="M0 264C343 313 429 324 830 289S1300 338 1600 267V320H0Z"/>
+  </svg>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div class="copy">
+      <h1 id="hero-title">电脑在家，<br>出门<span>照样用<svg viewBox="0 0 258 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q104 -8 253 8Q258 10 251 14Q116 6 8 19Q0 20 3 15Z"/></svg></span>。</h1>
+      <p>手机连回家，看相册、用远程桌面。<br>开会忘带报价单？<a href="#muse">让 Muse 帮你找 <svg aria-hidden="true"><use href="#arrow"/></svg></a></p>
+      <div class="start">
+        <a href="#start-host">自己搭建 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#start-guest">我有邀请</a>
+      </div>
+      <p class="start-hint">第一次用选「自己搭建」，收到邀请选「我有邀请」。</p>
+    </div>
+    <div class="landscape">
+      <img src="home.svg" width="760" height="540" fetchpriority="high" alt="背着橙色背包的小狼坐在山坡上，用手机连回了远处的小屋">
+      <svg class="connection" viewBox="0 0 760 540" aria-hidden="true" fill="none" stroke-linecap="round">
+        <!-- Follow the existing dotted line on the hill in home.svg. -->
+        <defs><path id="phone-route" pathLength="1" d="M461 304C523 248 355 211 390 133 408 89 466 103 514 114"/></defs>
+        <circle class="phone-ping" cx="395" cy="319" r="23" stroke="#fff6b0" stroke-width="5"/>
+        <g class="signal-path">
+          <use href="#phone-route" stroke="#fff" stroke-width="16" stroke-dasharray=".13 1"/>
+          <use href="#phone-route" stroke="#fa6a20" stroke-width="10" stroke-dasharray=".13 1"/>
+          <use href="#phone-route" stroke="#fff8ce" stroke-width="6" stroke-dasharray=".012 1"/>
+        </g>
+        <circle class="home-ping" cx="548" cy="111" r="38" stroke="#ff8737" stroke-width="4"/>
+        <path class="wifi" d="M528 105q20-18 40 0m-32 8q12-13 24 0" stroke="#ff7627" stroke-width="5"/>
+        <path class="window-light" d="M508 223h8v8h-8zm12 0h7v8h-7zm-12 12h8v8h-8zm12 0h7v8h-7zm63-41h10v11h-10z" fill="#fff"/>
+        <path class="sun-rays" d="m590 76 10-11m3 33 15-2m-19 25 10 5" stroke="#eb701d" stroke-width="5"/>
+      </svg>
+      <button type="button" data-replay hidden aria-label="重播小狼连回家的动画" title="点一下，让小狼连回家"></button>
+    </div>
+  </section>
+</div>
+<main>
+  <section id="download" class="wrap center" aria-labelledby="roles-heading">
+    <div class="section-head" id="steps">
+      <h2 id="roles-heading">按用途下载</h2>
+      <p>先选用途，再选系统。Windows 三种用途共用一个安装包。</p>
+    </div>
+    <p class="platform-note" hidden></p>
+    <div class="roles">
+      <article id="start-host" tabindex="-1" data-role-card="host" aria-labelledby="host-label">
+        <div class="role-title">
+          <svg aria-hidden="true"><use href="#home-server"/></svg>
+          <h3 id="host-label">搭建家庭主机</h3>
+        </div>
+        <p class="purpose">选一台常开的 Windows 电脑创建网络，<br>添加应用，再邀请家人加入。</p>
+        <div class="downloads" role="group" aria-label="搭建家庭主机下载">
+          <a data-package="windows" download href="../artifacts/releases/installer/0.1.74/LazyWolf-Setup-0.1.74.exe"><span><svg aria-hidden="true"><use href="#win"/></svg>下载 Windows 版</span><small>0.1.74 · 25.8 MB</small></a>
+        </div>
+        <p class="receipt" role="status">下一步：电脑安装时选「提供家里的应用」</p>
+        <button type="button" class="guide-link" aria-haspopup="dialog">搭建指南<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </article>
+      <article id="start-guest" tabindex="-1" data-role-card="guest" aria-labelledby="guest-label">
+        <div class="role-title">
+          <svg aria-hidden="true"><use href="#invite"/></svg>
+          <h3 id="guest-label">用邀请连接</h3>
+        </div>
+        <p class="purpose">收到邀请后，打开获准使用的应用；<br>电脑还能申请分享本机应用。</p>
+        <div class="downloads" role="group" aria-label="下载客户端">
+          <a data-package="windows" download href="../artifacts/releases/installer/0.1.74/LazyWolf-Setup-0.1.74.exe"><span><svg aria-hidden="true"><use href="#win"/></svg>Windows</span><small>0.1.74 · 25.8 MB</small></a>
+          <a data-package="android" download href="../artifacts/releases/android/0.1.34/lazywolf-0.1.34.apk"><span><svg aria-hidden="true"><use href="#android"/></svg>Android</span><small>0.1.34 · 11.4 MB</small></a>
+        </div>
+        <p class="receipt" role="status">下一步：安装时选「安装桌面客户端」</p>
+        <button type="button" class="guide-link" aria-haspopup="dialog">连接指南<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </article>
+      <article data-role-card="relay" aria-labelledby="relay-label">
+        <div class="role-title">
+          <svg aria-hidden="true"><use href="#relay"/></svg>
+          <h3 id="relay-label">搭建中继服务器</h3>
+        </div>
+        <p class="purpose">家里没有公网 IP？搭好家庭主机后，<br>另用一台公网服务器转接。</p>
+        <div class="downloads" role="group" aria-label="搭建中继服务器下载">
+          <a data-package="windows" download href="../artifacts/releases/installer/0.1.74/LazyWolf-Setup-0.1.74.exe"><span><svg aria-hidden="true"><use href="#win"/></svg>Windows</span><small>0.1.74 · 25.8 MB</small></a>
+          <a data-package="linux" download href="../artifacts/releases/relay/0.1.69/lazywolf-relay-0.1.69-linux-amd64"><span><svg aria-hidden="true"><use href="#terminal"/></svg>Linux x64</span><small>0.1.69 · 8.4 MB</small></a>
+        </div>
+        <p class="receipt" role="status">下一步：电脑安装时选「搭建中继服务器」</p>
+        <button type="button" class="guide-link" aria-haspopup="dialog">中继指南<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </article>
+    </div>
+    <div class="release"><time datetime="2026-12-20">2026 年 12 月 20 日更新</time>
+      <button id="changes" type="button" data-show="updates" aria-haspopup="dialog">更新内容 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </section>
+  <section class="wrap" id="features" aria-label="懒狼能做什么">
+    <article id="muse" aria-labelledby="muse-title">
+      <div class="muse-copy">
+        <h2 id="muse-title">问问 <span>Muse Agent</span></h2>
+        <p>不用接管整台电脑。想让它帮什么忙，你来选。</p>
+        <div class="examples" role="group" aria-label="选择对话示例">
+          <button type="button" data-example="file" aria-pressed="true" aria-controls="demo-file">找报价单</button>
+          <button type="button" data-example="pc" aria-pressed="false" aria-controls="demo-pc">查电脑</button>
+          <button type="button" data-example="album" aria-pressed="false" aria-controls="demo-album">查相册权限</button>
+          <button type="button" data-example="power" aria-pressed="false" aria-controls="demo-power">看用电</button>
+        </div>
+      </div>
+      <div class="conversation">
+        <div class="speaker">
+          <svg class="badge" viewBox="0 0 90 84" aria-hidden="true">
+            <path fill="#eee9ff" stroke="none" d="M5 40Q12 5 49 8T85 50Q76 81 40 77T5 40"/>
+            <path d="M43 16v10" fill="none"/><circle cx="43" cy="12" r="5" fill="#ffbc53"/>
+            <path fill="#b9a9ec" d="M14 38q0-12 12-12h35q12 0 12 12v14q0 12-12 12H40L26 74V64q-12 0-12-12z"/>
+            <rect x="22" y="33" width="43" height="23" rx="10" fill="#fff"/>
+            <path class="eyes" d="M34 42v5m18-5v5" stroke-width="4"/>
+            <path class="spark" fill="#ffce68" d="m71 8 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+          </svg>
+          <b>Muse</b><span>对话示例</span>
+        </div>
+        <div class="replies" aria-live="polite" aria-atomic="true">
+          <div id="demo-file" data-answer="file">
+            <p class="question">快开会了，帮我找最新版报价单。</p>
+            <p>「项目资料」里有两份，这份修改得更晚。</p>
+            <div class="sample-file"><span>PDF</span><div><b>春季报价单.pdf</b><small>项目资料 / 报价 · 今天 09:42</small></div></div>
+            <small>只需分享存放报价单的文件夹，设为「仅查看」。</small>
+          </div>
+          <div id="demo-pc" data-answer="pc" inert>
+            <p class="question">书房电脑在线吗？帮我查查懒狼和远程桌面。</p>
+            <p>电脑在线，懒狼在运行，但远程桌面服务停了。</p>
+            <div class="sample-list"><span>懒狼客户端 <b>运行中</b></span><span>远程桌面服务 <b class="off">已停止</b></span></div>
+            <small>一次查完这台电脑上选中的服务。助手不能启停服务。</small>
+          </div>
+          <div id="demo-album" data-answer="album" inert>
+            <p class="question">哪些设备还能打开家庭相册？</p>
+            <p>这两台获准访问相册网页，离线的那台也保留了权限。</p>
+            <div class="sample-list"><span>妈妈的手机 <b>在线</b></span><span>客厅电脑 <b class="off">离线</b></span></div>
+            <small>允许「查看设备和应用」即可，不用开放照片。</small>
+          </div>
+          <div id="demo-power" data-answer="power" inert>
+            <p class="question">看一眼家里的用电看板，现在功率多少？</p>
+            <p>看板上显示，当前功率是 420 瓦。</p>
+            <div class="sample-power"><b>420 W</b><svg viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true">
+              <path fill="#ddf4ea" d="M0 33 17 29 28 32 45 23 58 26 68 10 88 13 103 6 114 26 131 29 154 23 172 31 191 29 207 19 220 21V44H0Z"/>
+              <path pathLength="1" stroke="#14795d" fill="none" stroke-width="2.5" stroke-linejoin="round" d="M0 33 17 29 28 32 45 23 58 26 68 10 88 13 103 6 114 26 131 29 154 23 172 31 191 29 207 19 220 21"/>
+            </svg></div>
+            <small>只给助手看你选的看板，每次一张图。助手需支持读图。</small>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="connect-agent" data-show="agent" aria-haspopup="dialog">怎么接入 Muse <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </article>
+    <div class="features" id="scenes">
+      <article>
+        <svg class="badge" viewBox="0 0 90 84" aria-hidden="true">
+          <path fill="#ffedcb" stroke="none" d="M5 52Q2 30 28 15T78 24Q99 66 56 76T5 52"/>
+          <path fill="#fff9e6" d="M21 39 45 16 70 39V67H21Z"/><path fill="#ff8944" d="M13 39 45 9 77 39 72 45 45 20 18 45Z"/>
+          <path class="door" fill="#ffbc53" d="M38 67V51a8 8 0 1 1 16 0v16Z"/><path d="M13 67h65m-28-9h-1"/>
+          <path fill="#72b295" d="M58 67q-4-10 6-11 6-13 14 0 10 4 2 11Z"/>
+        </svg>
+        <div><h2>连回家里</h2><p>手机空间不够？照片留在家里，出门也能打开家庭相册。</p>
+          <button type="button" data-show="home" aria-haspopup="dialog">怎么打开网页 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </article>
+      <article>
+        <svg class="badge" viewBox="0 0 90 84" aria-hidden="true">
+          <path fill="#e0f0fc" stroke="none" d="M12 64Q-5 26 33 10T84 42Q89 78 54 78T12 64"/>
+          <path fill="#fff" d="M35 25V15Q35 12 39 12H52Q56 12 56 16V25Z"/>
+          <rect x="14" y="23" width="63" height="45" rx="6" fill="#8cbfe8"/><path fill="#b4dafa" d="M14 42V29Q14 23 20 23H71Q77 23 77 29V42L46 48Z"/>
+          <rect x="39" y="41" width="13" height="12" rx="3" fill="#ffce68"/><circle cx="72" cy="60" r="12" fill="#fff"/>
+          <path class="tick" pathLength="1" d="m67 60 4 4 7-9" fill="none" stroke="#338466" stroke-width="3"/>
+        </svg>
+        <div><h2>访问与共享</h2><p>同事只需要看报表？只分享报表网页，其他应用留给自己。</p>
+          <button type="button" data-show="office" aria-haspopup="dialog">怎么分享应用 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </article>
+      <article>
+        <svg class="badge" viewBox="0 0 90 84" aria-hidden="true">
+          <path fill="#ddf4e7" stroke="none" d="M9 46Q7 14 41 8T83 40Q85 78 48 79T9 46"/>
+          <rect x="20" y="9" width="39" height="62" rx="7" fill="#85c9b0"/><rect x="25" y="15" width="29" height="46" rx="3" fill="#ffffff"/>
+          <path d="M37 66h5"/><path fill="#7ed3b0" d="M59 30q7 6 19 7v10q0 17-19 25Q40 64 40 47V37Q51 36 59 30Z"/>
+          <path class="tick" pathLength="1" d="m51 50 6 6 11-13" stroke-width="3.5" fill="none"/>
+        </svg>
+        <div><h2>手机隐私保护</h2><p>预装应用没打开，也在联网？单独限制它，其他应用照常上网。</p>
+          <button type="button" data-show="privacy" aria-haspopup="dialog">怎么检查和限制 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section id="faq" aria-labelledby="questions" class="faq wrap">
+    <div class="faq-head">
+      <h2 id="questions">常见问题<svg aria-hidden="true" viewBox="0 0 34 32" fill="none" stroke="#ff9036" stroke-width="4.5" stroke-linecap="round"><path d="m3 14 3-10m5 16L23 7m-5 20 12-3"/></svg></h2>
+      <a href="#download">下载与安装 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="faq-list">
+      <details>
+        <summary data-topic="没收到邀请">
+          <svg aria-hidden="true" viewBox="0 0 64 64">
+            <path d="M6 30 30 10q2-2 4 0l24 20v21q0 4-4 4H10q-4 0-4-4Z" fill="#f7a54f"/>
+            <rect x="14" y="13" width="36" height="35" rx="4" fill="#fffdf7"/>
+            <path d="M32 34C15 23 28 17 32 24 38 16 48 25 32 34Z" fill="#f77343" stroke="none"/>
+            <path d="M6 29 32 45 58 29v22q0 4-4 4H10q-4 0-4-4Z" fill="#ffb65e"/><path d="M8 53 25 41M56 53 39 41"/>
+            <path d="M50 6v4m5 5 4-2M10 16l-4-4" stroke="#ee8243"/>
+          </svg>
+          <span>第一次用，没有邀请怎么办？</span>
+        </summary>
+        <div class="faq-answer">
+          <ol>
+            <li>在家里常开的 Windows 电脑上<span>安装懒狼</span>，选「提供家里的应用」。</li>
+            <li>打开「懒狼管理」，添加要用的应用。</li>
+            <li>在「我的设备」里邀请自己的手机或电脑。</li>
+          </ol>
+          <button type="button" data-role="host" aria-haspopup="dialog">查看搭建指南 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </details>
+      <details>
+        <summary data-topic="选哪个版本">
+          <svg aria-hidden="true" viewBox="0 0 64 64">
+            <rect x="4" y="10" width="47" height="33" rx="5" fill="#ade1fa"/>
+            <path d="M5 36h45v4q0 3-4 3H9q-4 0-4-3Z" fill="#fff"/><path d="M24 43 21 51h14l-3-8M15 51h24"/>
+            <rect x="39" y="24" width="21" height="33" rx="4" fill="#ffd26d"/>
+            <path d="M46 29h7M48 52h3"/><path d="M23 16v13m-6-6 6 6 6-6" stroke-width="3"/><path d="m11 17 3-3" stroke="#fff"/>
+          </svg>
+          <span>我该下载哪个版本？</span>
+        </summary>
+        <div class="faq-answer">
+          <p><strong>电脑</strong>选 Windows 版。64 位 Intel 或 AMD 电脑都能用，三种用途共用一个安装包。</p>
+          <p><strong>安卓手机</strong>需要 Android 9 或以上、ARM64 处理器。暂时没有 iPhone 和 Mac 客户端。</p>
+          <p>Linux x64 版只用来搭建中继。</p>
+          <button type="button" data-role="setup" aria-haspopup="dialog">安装时怎么选 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </details>
+      <details>
+        <summary data-topic="设备连到哪">
+          <svg aria-hidden="true" viewBox="0 0 64 64">
+            <path d="M8 30 32 10l24 20M14 25v26q0 3 3 3h30q3 0 3-3V25" fill="#fff0ce"/>
+            <path d="M5 29 29 8q3-3 6 0l24 21-5 6-22-19L10 35Z" fill="#ff9856"/>
+            <rect x="21" y="32" width="10" height="11" rx="1" fill="#98dbeb"/>
+            <path d="M45 28q6 6 15 6 0 18-15 24-15-6-15-24 9 0 15-6Z" fill="#8cdbb2"/><path d="m39 43 4 4 8-9" stroke-width="2.9"/>
+          </svg>
+          <span>我的设备会连到懒狼官网吗？</span>
+        </summary>
+        <div class="faq-answer">
+          <p>设备会按邀请连到你的家庭主机，只能打开获准使用的应用。需要中继时，连接的是管理员配对的服务器。</p>
+          <p>安装后不会自动加入任何网络。官网提供下载，管理员也可以从官网获取更新或离线导入更新包。</p>
+        </div>
+      </details>
+      <details>
+        <summary data-topic="没有公网 IP">
+          <svg aria-hidden="true" viewBox="0 0 64 64">
+            <circle cx="31" cy="30" r="23" fill="#a6ddff"/>
+            <path d="M8 30h46M13 16q18 8 36 0M13 44q18-8 36 0M31 7c-16 9-16 37 0 46m0-46c16 9 16 37 0 46" stroke-width="2"/>
+            <path d="m15 7-3-4M9 11l-5-1" stroke="#4fa7d1"/>
+            <circle cx="47" cy="45" r="13" fill="#fff6db"/><path d="m39 43 4-4m-4 4h15m0 4-4 4m4-4H39" stroke-width="2.4"/>
+          </svg>
+          <span>家里没有公网 IP，也能用吗？</span>
+        </summary>
+        <div class="faq-answer">
+          <p><strong>收到邀请的话，直接用邀请加入即可。</strong></p>
+          <p>自己搭建时，还需要一台外网能访问的服务器做中继。家里的电脑主动连接中继，两台都保持在线，家里路由器就不用另开端口。</p>
+          <button type="button" data-role="relay" aria-haspopup="dialog">查看中继指南 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </details>
+      <details>
+        <summary data-topic="已在用 VPN">
+          <svg aria-hidden="true" viewBox="0 0 64 64">
+            <rect x="11" y="5" width="31" height="54" rx="6" fill="#9bd9c2"/><path d="M21 11h11m-8 42h5"/>
+            <path d="M16 17h21v30H16z" fill="#fff" stroke="none"/>
+            <path d="M34 33v-7a9 9 0 0 1 18 0v7" stroke-width="4"/>
+            <rect x="29" y="31" width="28" height="23" rx="5" fill="#ffd17b"/><circle cx="43" cy="41" r="2.5" fill="#203744"/><path d="M43 42v4"/>
+          </svg>
+          <span>手机已经在用其他 VPN 怎么办？</span>
+        </summary>
+        <div class="faq-answer">
+          <p>接受邀请时选「仅添加，暂不连接」，就能保留当前的 VPN。等方便时再连接懒狼，手机会切换 VPN。</p>
+          <p>只想检查或停用预装应用？用数据线连接 Windows 电脑即可，无需切换 VPN。</p>
+          <button type="button" data-show="privacy" data-start="usb" aria-haspopup="dialog">查看电脑操作 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </details>
+      <details>
+        <summary data-topic="要一直开机吗">
+          <svg aria-hidden="true" viewBox="0 0 64 64">
+            <rect x="5" y="10" width="49" height="34" rx="5" fill="#c0baf9"/><path d="M6 37h47v3q0 4-4 4H10q-4 0-4-4Z" fill="white"/>
+            <path d="m24 44-3 9h17l-3-9M16 53h24"/>
+            <path d="M26 15v9m-5-6a9 9 0 1 0 10 0" stroke-width="3"/>
+            <path d="M53 29a14 14 0 1 0 7 22q-17 0-7-22Z" fill="#ffd365"/>
+            <path d="M55 12v9m-4-5h8" stroke="#f29f31"/>
+          </svg>
+          <span>家里的电脑要一直开着吗？</span>
+        </summary>
+        <div class="faq-answer">
+          <p><strong>在外面需要访问时才要开着。</strong>家庭主机需要联网、保持唤醒，并运行懒狼。</p>
+          <p>要连接另一台电脑的桌面，那台电脑也需要开机并启用远程桌面。</p>
+        </div>
+      </details>
+      <details>
+        <summary data-topic="找不到应用">
+          <svg aria-hidden="true" viewBox="0 0 64 64">
+            <rect x="7" y="8" width="18" height="18" rx="4" fill="#ffb563"/><rect x="32" y="8" width="18" height="18" rx="4" fill="#b7dcfe"/>
+            <rect x="7" y="33" width="18" height="18" rx="4" fill="#91d6bc"/>
+            <path d="m47 45 10 10" stroke-width="7"/><path d="m47 45 10 10" stroke="#ffad65" stroke-width="3"/><circle cx="39" cy="37" r="12" fill="#e5f7ff"/><path d="M33 37q0-5 5-6" stroke-width="3" stroke="#8bc7de"/>
+          </svg>
+          <span>连上了，为什么没看到应用？</span>
+        </summary>
+        <div class="faq-answer">
+          <p>手机和电脑需要分别授权。请管理员在「家里的应用」或「共享的应用」里找到你要用的应用。</p>
+          <p>点「选择设备」或「管理」，勾选你现在用的这台设备。</p>
+        </div>
+      </details>
+      <details>
+        <summary data-topic="手机远程操作">
+          <svg aria-hidden="true" viewBox="0 0 64 64">
+            <rect x="4" y="8" width="47" height="34" rx="5" fill="#9dd8fa"/><path d="M24 42 21 51H35L32 42M15 51H38"/>
+            <path d="m16 16 4 17 4-5 5 5 4-4-6-5 6-3Z" fill="#fff"/>
+            <rect x="37" y="24" width="22" height="34" rx="4" fill="#8ed7b7"/><path d="M45 53h6m-7-24h8"/><path d="M42 34h12v13H42z" fill="#fff" stroke="none"/>
+          </svg>
+          <span>手机怎么操作家里的电脑？</span>
+        </summary>
+        <div class="faq-answer">
+          <ol>
+            <li>请管理员分享「远程桌面」。</li>
+            <li>在手机的「可用应用」中找到它，点「复制」。</li>
+            <li>把地址粘贴到远程桌面 App，用家里电脑的账号登录。</li>
+          </ol>
+          <p>只想打开某个网站？单独分享网页就够了。</p>
+        </div>
+      </details>
+      <details>
+        <summary data-topic="会自动更新吗">
+          <svg aria-hidden="true" viewBox="0 0 64 64">
+            <circle cx="31" cy="32" r="20" fill="#ffedca" stroke="none"/>
+            <path d="M6 29A25 25 0 0 1 51 17m-1-10 2 12-12-1M57 35a25 25 0 0 1-45 12m1 10-2-12 12 1" stroke-width="3.4"/>
+            <path d="M27 45V31h-8l12-14 13 14h-8v14Z" fill="#ffae63"/>
+          </svg>
+          <span>懒狼会自动更新吗？</span>
+        </summary>
+        <div class="faq-answer">
+          <p><strong>安装时间由你决定。</strong>已加入网络的设备，由管理员决定发布哪个版本。</p>
+          <p>电脑上点「检查更新」。手机上打开「管理连接」里的「关于懒狼」，再点「检查更新」。</p>
+        </div>
+      </details>
+    </div>
+    <div class="faq-topics" role="tablist" aria-labelledby="questions" hidden></div>
+    <div class="faq-reader" hidden>
+      <div class="faq-pages"></div>
+      <svg class="faq-scene" viewBox="0 0 540 178" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <g id="faq-pine">
+            <path d="M0 0v-14" stroke="#59755a" stroke-width="3"/>
+            <path d="m0-63-12 27 6-2-14 28q19 5 39 0L7-38l5 2Z" fill="currentColor"/>
+            <path d="m0-63 12 27-5-2 12 28-19 2Z" fill="#204a51" opacity=".15"/>
+          </g>
+          <g id="faq-daisy" fill="#fffdf2">
+            <ellipse rx="2.5" ry="7"/><ellipse rx="2.5" ry="7" transform="rotate(60)"/><ellipse rx="2.5" ry="7" transform="rotate(-60)"/><circle r="2.6" fill="#ffaf29"/>
+          </g>
+        </defs>
+        <circle cx="99" cy="78" r="43" fill="#ffda78"/>
+        <path fill="#fff" d="M130 74q6-12 20-9a21 21 0 0 1 41-1q16-5 22 10Zm306-27q7-12 18-8a18 18 0 0 1 35-2q14-6 21 10Z"/>
+        <path fill="#cde6de" d="M0 92 42 70l88 48 82-34q9-3 17 1l69 32L483 69l57 24v85H0Z"/>
+        <path fill="#9bcdb8" d="M0 117Q99 77 200 115T407 97Q474 64 540 85v93H0Z"/>
+        <use href="#faq-pine" transform="translate(30 136) scale(1.36)" color="#619d81"/>
+        <use href="#faq-pine" transform="translate(58 137) scale(.93)" color="#387c6b"/>
+        <use href="#faq-pine" transform="translate(161 132) scale(.83)" color="#599970"/>
+        <use href="#faq-pine" transform="translate(526 138) scale(1.27)" color="#478972"/>
+        <use href="#faq-pine" transform="translate(498 144) scale(.96)" color="#347667"/>
+        <path d="M0 127Q90 98 218 125T540 115V178H0Z" fill="#a5cb78"/>
+        <g stroke="#263b43" stroke-width="2.6">
+          <path d="M88 122V75h-10V63h10v9l12-14h40l19 27h-6v37Z" fill="#f0d69e"/>
+          <path d="M79 83 99 57l20 26v39H79Z" fill="#fff3cf"/>
+          <path d="m73 83 23-29h45l23 31h-45L99 61 79 86Z" fill="#ff8948"/>
+          <path d="m113 60 15 20m1-19 15 19" stroke="#d8602b"/>
+          <path d="M92 122v-16a7 7 0 0 1 14 0v16Z" fill="#ffb251"/>
+          <path d="M94 79h10v10H94Zm34 14h15v15h-15Zm7 0v15m-7-8h15" fill="#a1d8ed"/>
+        </g>
+        <path d="M0 135Q77 108 186 125C237 131 267 161 307 178H0Z" fill="#d1e493"/>
+        <path d="M105 120Q40 130 143 143T166 178H71Q106 164 67 148 28 128 98 120Z" fill="#fff2c7"/>
+        <path d="M110 178Q163 131 299 120T540 130v48Z" fill="#bedb83"/>
+        <path d="M253 137q-6-8-12-4m12 4 2-8m-2 8q7-8 11-5M36 157l-4-6m4 6 4-8m-4 8 9-3m148-21-5-7m5 7 4-6" stroke="#7aaa56" stroke-width="3"/>
+        <path d="M135 45c25-38 90-33 90-8s-45 20-21-4q13-13 45-7" stroke="#637e82" stroke-width="2" stroke-dasharray="3 6"/>
+        <g stroke="#31454b" stroke-width="2" transform="rotate(-10 270 25)">
+          <path d="m251 19 49-8-23 34-7-13-9 6 2-11Z" fill="#fff"/>
+          <path d="m261 38 2-11 37-16-30 21Z" fill="#a7d5ef"/>
+        </g>
+        <ellipse cx="384" cy="159" rx="101" ry="9" fill="#6d9e5f" opacity=".5"/>
+        <!-- 小狼翻开手册 -->
+        <g stroke="#213640" stroke-width="3.2">
+          <g class="tail">
+            <path d="M396 147C418 113 460 143 479 99c18 36-19 81-83 48Z" fill="#889aaa"/>
+            <path d="M479 99q-9 15-24 21l10 4-12 8 9 4-3 12q34-15 20-49Z" fill="#fff9ef"/>
+          </g>
+          <path d="M325 135q0-55 55-51 46-3 50 50 22 27-47 24l-59-3Z" fill="#8da1b6"/>
+          <path d="M401 102q34-1 58-18l-4 15 14 4q-23 17-66 14Z" fill="#ff7938"/>
+          <path d="M336 96q4-13 72-1 13 6 1 20-40 17-71-1-8-6-2-18Z" fill="#ff9134"/>
+          <path d="M328 56Q326 24 335 12q4-5 29 20l17-3-3-6 14 7Q418-2 420 14l3 41q6 7 6 20l8-1-8 12 7-1q-13 23-56 23-50 0-65-24l7 1-6-11 8 1q-1-11 4-19Z" fill="#91a4b8"/>
+          <path d="m336 44 2-21 14 15Zm68-5 11-15 1 21Z" fill="#617891" stroke-width="2"/>
+          <path fill="#fffaf0" stroke="none" d="M324 86q15-1 24-14 9-17 23 4 4 5 8 0 15-21 25-1 9 13 22 11-13 20-48 20-35-1-54-20Z"/>
+          <ellipse cx="343" cy="82" rx="6" ry="3.6" stroke="none" fill="#f9ab9a"/><ellipse cx="408" cy="82" rx="6" ry="3.6" stroke="none" fill="#f9ab9a"/>
+          <path d="m346 53 6-3m47 0 6 3" stroke-width="2.5"/>
+          <path d="M348 70q4-6 9 0m37 0q4-6 9 0M364 87q6 7 11-1 6 8 12 1"/>
+          <path d="M371 80q-2-4 8-2 3 1-4 6Z" fill="#243743"/>
+          <circle cx="352" cy="68" r="15" stroke-width="2.6"/><circle cx="399" cy="68" r="15" stroke-width="2.6"/>
+          <path d="M367 67q8-5 17 0m30-3 10-5m-87 5-9-5" stroke-width="2.6"/>
+          <path d="M372 117q-24-16-56-12l6 44 50 9 51-10 6-44q-29-2-57 13Z" fill="#fffdf6"/>
+          <path class="leaf" opacity="0" d="M372 117Q400 99 429 104L427 114 372 124Z" fill="#fff4d3" stroke-width="2"/>
+          <path d="m310 110 54 10q8 4 16 0l56-10-9 42-47 8h-16l-47-8Z" fill="#59b7af"/>
+          <path d="M364 120v39m16-39v39M323 120l25 5" stroke-width="2.2"/>
+          <path d="M332 149c0-12-6-21-16-19q-13 5-5 21 6 8 21-2Zm81-1c1-12 7-21 16-18q15 4 5 21-8 8-21-3Z" fill="#fffaf0"/>
+          <path d="m311 139 7 1m-7 5 6 1m118-7-7 1m7 5-6 1" stroke-width="2"/>
+        </g>
+        <g fill="#fff2ac" stroke="#ed9e30" stroke-width="1.7">
+          <path d="M295 61q0 9 9 11-9 0-9 11-1-10-10-11 10-1 10-11Zm153-40q0 9 9 11-9 0-9 11-1-10-10-11 10-1 10-11Z"/>
+        </g>
+        <use href="#faq-daisy" x="273" y="155"/><use href="#faq-daisy" x="258" y="165"/>
+        <use href="#faq-daisy" x="480" y="152"/><use href="#faq-daisy" x="492" y="160"/>
+      </svg>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="signature"><strong>让距离，呆在屏幕内。</strong><span>© 2026 懒狼 LazyWolf · 龙</span></div>
+    <div class="project">
+      <a class="repo" href="https://github.com/llw2011/LazyWolf" target="_blank" rel="noopener noreferrer" aria-label="源码公开，在 GitHub 查看 llw2011/LazyWolf（新窗口）"><svg aria-hidden="true"><use href="#github"/></svg>llw2011/LazyWolf<svg class="external" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <button type="button" data-show="license" aria-haspopup="dialog" aria-controls="license" aria-label="查看 AGPL-3.0-only 许可证"><span>开源许可</span><span>AGPL-3.0-only</span></button>
+    </div>
+    <a href="#download">返回下载 ↑</a>
+  </div>
+</footer>
+<dialog id="license" aria-labelledby="license-title">
+  <header>
+    <h2 id="license-title">源码与许可</h2>
+    <button type="button" aria-label="关闭许可说明" data-close autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <div class="body">
+    <h3>GNU AGPL v3 · AGPL-3.0-only</h3>
+    <p>你可以使用、修改和分享懒狼。若修改后通过网络提供服务，请在服务中为远程用户提供获取对应源码的入口。</p>
+    <p>本版原创代码和文档采用 AGPL 第 3 版。历史版本和第三方内容沿用各自的许可。</p>
+    <details>
+      <summary>查看许可全文（英文）</summary>
+      <pre lang="en">GNU AFFERO GENERAL PUBLIC LICENSE
+Version 3, 19 November 2007
+
+Copyright (C) 2007 Free Software Foundation, Inc. &lt;http://fsf.org/&gt;
+
+Everyone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed.
+
+                            Preamble
+
+The GNU Affero General Public License is a free, copyleft license for software and other kinds of works, specifically designed to ensure cooperation with the community in the case of network server software.
+
+The licenses for most software and other practical works are designed to take away your freedom to share and change the works.  By contrast, our General Public Licenses are intended to guarantee your freedom to share and change all versions of a program--to make sure it remains free software for all its users.
+
+When we speak of free software, we are referring to freedom, not price.  Our General Public Licenses are designed to make sure that you have the freedom to distribute copies of free software (and charge for them if you wish), that you receive source code or can get it if you want it, that you can change the software or use pieces of it in new free programs, and that you know you can do these things.
+
+Developers that use our General Public Licenses protect your rights with two steps: (1) assert copyright on the software, and (2) offer you this License which gives you legal permission to copy, distribute and/or modify the software.
+
+A secondary benefit of defending all users' freedom is that improvements made in alternate versions of the program, if they receive widespread use, become available for other developers to incorporate.  Many developers of free software are heartened and encouraged by the resulting cooperation.  However, in the case of software used on network servers, this result may fail to come about. The GNU General Public License permits making a modified version and letting the public access it on a server without ever releasing its source code to the public.
+
+The GNU Affero General Public License is designed specifically to ensure that, in such cases, the modified source code becomes available to the community.  It requires the operator of a network server to provide the source code of the modified version running there to the users of that server.  Therefore, public use of a modified version, on a publicly accessible server, gives the public access to the source code of the modified version.
+
+An older license, called the Affero General Public License and published by Affero, was designed to accomplish similar goals.  This is a different license, not a version of the Affero GPL, but Affero has released a new version of the Affero GPL which permits relicensing under this license.
+
+The precise terms and conditions for copying, distribution and modification follow.
+
+                       TERMS AND CONDITIONS
+
+0. Definitions.
+
+"This License" refers to version 3 of the GNU Affero General Public License.
+
+"Copyright" also means copyright-like laws that apply to other kinds of works, such as semiconductor masks.
+
+"The Program" refers to any copyrightable work licensed under this License.  Each licensee is addressed as "you".  "Licensees" and "recipients" may be individuals or organizations.
+
+To "modify" a work means to copy from or adapt all or part of the work in a fashion requiring copyright permission, other than the making of an exact copy.  The resulting work is called a "modified version" of the earlier work or a work "based on" the earlier work.
+
+A "covered work" means either the unmodified Program or a work based on the Program.
+
+To "propagate" a work means to do anything with it that, without permission, would make you directly or secondarily liable for infringement under applicable copyright law, except executing it on a computer or modifying a private copy.  Propagation includes copying, distribution (with or without modification), making available to the public, and in some countries other activities as well.
+
+To "convey" a work means any kind of propagation that enables other parties to make or receive copies.  Mere interaction with a user through a computer network, with no transfer of a copy, is not conveying.
+
+An interactive user interface displays "Appropriate Legal Notices" to the extent that it includes a convenient and prominently visible feature that (1) displays an appropriate copyright notice, and (2) tells the user that there is no warranty for the work (except to the extent that warranties are provided), that licensees may convey the work under this License, and how to view a copy of this License.  If the interface presents a list of user commands or options, such as a menu, a prominent item in the list meets this criterion.
+
+1. Source Code.
+The "source code" for a work means the preferred form of the work for making modifications to it.  "Object code" means any non-source form of a work.
+
+A "Standard Interface" means an interface that either is an official standard defined by a recognized standards body, or, in the case of interfaces specified for a particular programming language, one that is widely used among developers working in that language.
+
+The "System Libraries" of an executable work include anything, other than the work as a whole, that (a) is included in the normal form of packaging a Major Component, but which is not part of that Major Component, and (b) serves only to enable use of the work with that Major Component, or to implement a Standard Interface for which an implementation is available to the public in source code form.  A "Major Component", in this context, means a major essential component (kernel, window system, and so on) of the specific operating system (if any) on which the executable work runs, or a compiler used to produce the work, or an object code interpreter used to run it.
+
+The "Corresponding Source" for a work in object code form means all the source code needed to generate, install, and (for an executable work) run the object code and to modify the work, including scripts to control those activities.  However, it does not include the work's System Libraries, or general-purpose tools or generally available free programs which are used unmodified in performing those activities but which are not part of the work.  For example, Corresponding Source includes interface definition files associated with source files for the work, and the source code for shared libraries and dynamically linked subprograms that the work is specifically designed to require, such as by intimate data communication or control flow between those
+subprograms and other parts of the work.
+
+The Corresponding Source need not include anything that users can regenerate automatically from other parts of the Corresponding Source.
+
+The Corresponding Source for a work in source code form is that same work.
+
+2. Basic Permissions.
+All rights granted under this License are granted for the term of copyright on the Program, and are irrevocable provided the stated conditions are met.  This License explicitly affirms your unlimited permission to run the unmodified Program.  The output from running a covered work is covered by this License only if the output, given its content, constitutes a covered work.  This License acknowledges your rights of fair use or other equivalent, as provided by copyright law.
+
+You may make, run and propagate covered works that you do not convey, without conditions so long as your license otherwise remains in force.  You may convey covered works to others for the sole purpose of having them make modifications exclusively for you, or provide you with facilities for running those works, provided that you comply with the terms of this License in conveying all material for which you do not control copyright.  Those thus making or running the covered works for you must do so exclusively on your behalf, under your direction and control, on terms that prohibit them from making any copies of your copyrighted material outside their relationship with you.
+
+Conveying under any other circumstances is permitted solely under the conditions stated below.  Sublicensing is not allowed; section 10 makes it unnecessary.
+
+3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+No covered work shall be deemed part of an effective technological measure under any applicable law fulfilling obligations under article 11 of the WIPO copyright treaty adopted on 20 December 1996, or similar laws prohibiting or restricting circumvention of such measures.
+
+When you convey a covered work, you waive any legal power to forbid circumvention of technological measures to the extent such circumvention is effected by exercising rights under this License with respect to the covered work, and you disclaim any intention to limit operation or modification of the work as a means of enforcing, against the work's users, your or third parties' legal rights to forbid circumvention of technological measures.
+
+4. Conveying Verbatim Copies.
+You may convey verbatim copies of the Program's source code as you receive it, in any medium, provided that you conspicuously and appropriately publish on each copy an appropriate copyright notice; keep intact all notices stating that this License and any non-permissive terms added in accord with section 7 apply to the code; keep intact all notices of the absence of any warranty; and give all recipients a copy of this License along with the Program.
+
+You may charge any price or no price for each copy that you convey, and you may offer support or warranty protection for a fee.
+
+5. Conveying Modified Source Versions.
+You may convey a work based on the Program, or the modifications to produce it from the Program, in the form of source code under the terms of section 4, provided that you also meet all of these conditions:
+
+    a) The work must carry prominent notices stating that you modified it, and giving a relevant date.
+
+    b) The work must carry prominent notices stating that it is released under this License and any conditions added under section 7.  This requirement modifies the requirement in section 4 to "keep intact all notices".
+
+    c) You must license the entire work, as a whole, under this License to anyone who comes into possession of a copy.  This License will therefore apply, along with any applicable section 7 additional terms, to the whole of the work, and all its parts, regardless of how they are packaged.  This License gives no permission to license the work in any other way, but it does not invalidate such permission if you have separately received it.
+
+    d) If the work has interactive user interfaces, each must display Appropriate Legal Notices; however, if the Program has interactive interfaces that do not display Appropriate Legal Notices, your work need not make them do so.
+
+A compilation of a covered work with other separate and independent works, which are not by their nature extensions of the covered work, and which are not combined with it such as to form a larger program, in or on a volume of a storage or distribution medium, is called an "aggregate" if the compilation and its resulting copyright are not used to limit the access or legal rights of the compilation's users beyond what the individual works permit.  Inclusion of a covered work in an aggregate does not cause this License to apply to the other parts of the aggregate.
+
+6. Conveying Non-Source Forms.
+You may convey a covered work in object code form under the terms of sections 4 and 5, provided that you also convey the machine-readable Corresponding Source under the terms of this License, in one of these ways:
+
+    a) Convey the object code in, or embodied in, a physical product (including a physical distribution medium), accompanied by the Corresponding Source fixed on a durable physical medium customarily used for software interchange.
+
+    b) Convey the object code in, or embodied in, a physical product (including a physical distribution medium), accompanied by a written offer, valid for at least three years and valid for as long as you offer spare parts or customer support for that product model, to give anyone who possesses the object code either (1) a copy of the Corresponding Source for all the software in the product that is covered by this License, on a durable physical medium customarily used for software interchange, for a price no more than your reasonable cost of physically performing this conveying of source, or (2) access to copy the Corresponding Source from a network server at no charge.
+
+    c) Convey individual copies of the object code with a copy of the written offer to provide the Corresponding Source.  This alternative is allowed only occasionally and noncommercially, and only if you received the object code with such an offer, in accord with subsection 6b.
+
+    d) Convey the object code by offering access from a designated place (gratis or for a charge), and offer equivalent access to the Corresponding Source in the same way through the same place at no further charge.  You need not require recipients to copy the Corresponding Source along with the object code.  If the place to copy the object code is a network server, the Corresponding Source may be on a different server (operated by you or a third party) that supports equivalent copying facilities, provided you maintain clear directions next to the object code saying where to find the Corresponding Source.  Regardless of what server hosts the Corresponding Source, you remain obligated to ensure that it is available for as long as needed to satisfy these requirements.
+
+    e) Convey the object code using peer-to-peer transmission, provided you inform other peers where the object code and Corresponding Source of the work are being offered to the general public at no charge under subsection 6d.
+
+A separable portion of the object code, whose source code is excluded from the Corresponding Source as a System Library, need not be included in conveying the object code work.
+
+A "User Product" is either (1) a "consumer product", which means any tangible personal property which is normally used for personal, family, or household purposes, or (2) anything designed or sold for incorporation into a dwelling.  In determining whether a product is a consumer product, doubtful cases shall be resolved in favor of coverage.  For a particular product received by a particular user, "normally used" refers to a typical or common use of that class of product, regardless of the status of the particular user or of the way in which the particular user actually uses, or expects or is expected to use, the product.  A product is a consumer product regardless of whether the product has substantial commercial, industrial or non-consumer uses, unless such uses represent the only significant mode of use of the product.
+
+"Installation Information" for a User Product means any methods, procedures, authorization keys, or other information required to install and execute modified versions of a covered work in that User Product from a modified version of its Corresponding Source.  The information must suffice to ensure that the continued functioning of the modified object code is in no case prevented or interfered with solely because modification has been made.
+
+If you convey an object code work under this section in, or with, or specifically for use in, a User Product, and the conveying occurs as part of a transaction in which the right of possession and use of the User Product is transferred to the recipient in perpetuity or for a fixed term (regardless of how the transaction is characterized), the Corresponding Source conveyed under this section must be accompanied by the Installation Information.  But this requirement does not apply if neither you nor any third party retains the ability to install modified object code on the User Product (for example, the work has been installed in ROM).
+
+The requirement to provide Installation Information does not include a requirement to continue to provide support service, warranty, or updates for a work that has been modified or installed by the recipient, or for the User Product in which it has been modified or installed.  Access to a network may be denied when the modification itself materially and adversely affects the operation of the network or violates the rules and protocols for communication across the network.
+
+Corresponding Source conveyed, and Installation Information provided, in accord with this section must be in a format that is publicly documented (and with an implementation available to the public in source code form), and must require no special password or key for unpacking, reading or copying.
+
+7. Additional Terms.
+"Additional permissions" are terms that supplement the terms of this License by making exceptions from one or more of its conditions. Additional permissions that are applicable to the entire Program shall be treated as though they were included in this License, to the extent that they are valid under applicable law.  If additional permissions apply only to part of the Program, that part may be used separately under those permissions, but the entire Program remains governed by this License without regard to the additional permissions.
+
+When you convey a copy of a covered work, you may at your option remove any additional permissions from that copy, or from any part of it.  (Additional permissions may be written to require their own removal in certain cases when you modify the work.)  You may place additional permissions on material, added by you to a covered work, for which you have or can give appropriate copyright permission.
+
+Notwithstanding any other provision of this License, for material you add to a covered work, you may (if authorized by the copyright holders of that material) supplement the terms of this License with terms:
+
+    a) Disclaiming warranty or limiting liability differently from the terms of sections 15 and 16 of this License; or
+
+    b) Requiring preservation of specified reasonable legal notices or author attributions in that material or in the Appropriate Legal Notices displayed by works containing it; or
+
+    c) Prohibiting misrepresentation of the origin of that material, or requiring that modified versions of such material be marked in reasonable ways as different from the original version; or
+
+    d) Limiting the use for publicity purposes of names of licensors or authors of the material; or
+
+    e) Declining to grant rights under trademark law for use of some trade names, trademarks, or service marks; or
+
+    f) Requiring indemnification of licensors and authors of that material by anyone who conveys the material (or modified versions of it) with contractual assumptions of liability to the recipient, for any liability that these contractual assumptions directly impose on those licensors and authors.
+
+All other non-permissive additional terms are considered "further restrictions" within the meaning of section 10.  If the Program as you received it, or any part of it, contains a notice stating that it is governed by this License along with a term that is a further restriction, you may remove that term.  If a license document contains a further restriction but permits relicensing or conveying under this License, you may add to a covered work material governed by the terms of that license document, provided that the further restriction does not survive such relicensing or conveying.
+
+If you add terms to a covered work in accord with this section, you must place, in the relevant source files, a statement of the additional terms that apply to those files, or a notice indicating where to find the applicable terms.
+
+Additional terms, permissive or non-permissive, may be stated in the form of a separately written license, or stated as exceptions; the above requirements apply either way.
+
+8. Termination.
+
+You may not propagate or modify a covered work except as expressly provided under this License.  Any attempt otherwise to propagate or modify it is void, and will automatically terminate your rights under this License (including any patent licenses granted under the third paragraph of section 11).
+
+However, if you cease all violation of this License, then your license from a particular copyright holder is reinstated (a) provisionally, unless and until the copyright holder explicitly and finally terminates your license, and (b) permanently, if the copyright holder fails to notify you of the violation by some reasonable means prior to 60 days after the cessation.
+
+Moreover, your license from a particular copyright holder is reinstated permanently if the copyright holder notifies you of the violation by some reasonable means, this is the first time you have received notice of violation of this License (for any work) from that copyright holder, and you cure the violation prior to 30 days after your receipt of the notice.
+
+Termination of your rights under this section does not terminate the licenses of parties who have received copies or rights from you under this License.  If your rights have been terminated and not permanently reinstated, you do not qualify to receive new licenses for the same material under section 10.
+
+9. Acceptance Not Required for Having Copies.
+
+You are not required to accept this License in order to receive or run a copy of the Program.  Ancillary propagation of a covered work occurring solely as a consequence of using peer-to-peer transmission to receive a copy likewise does not require acceptance.  However, nothing other than this License grants you permission to propagate or modify any covered work.  These actions infringe copyright if you do not accept this License.  Therefore, by modifying or propagating a covered work, you indicate your acceptance of this License to do so.
+
+10. Automatic Licensing of Downstream Recipients.
+
+Each time you convey a covered work, the recipient automatically receives a license from the original licensors, to run, modify and propagate that work, subject to this License.  You are not responsible for enforcing compliance by third parties with this License.
+
+An "entity transaction" is a transaction transferring control of an organization, or substantially all assets of one, or subdividing an organization, or merging organizations.  If propagation of a covered work results from an entity transaction, each party to that transaction who receives a copy of the work also receives whatever licenses to the work the party's predecessor in interest had or could give under the previous paragraph, plus a right to possession of the Corresponding Source of the work from the predecessor in interest, if the predecessor has it or can get it with reasonable efforts.
+
+You may not impose any further restrictions on the exercise of the rights granted or affirmed under this License.  For example, you may not impose a license fee, royalty, or other charge for exercise of rights granted under this License, and you may not initiate litigation (including a cross-claim or counterclaim in a lawsuit) alleging that any patent claim is infringed by making, using, selling, offering for sale, or importing the Program or any portion of it.
+
+11. Patents.
+
+A "contributor" is a copyright holder who authorizes use under this License of the Program or a work on which the Program is based.  The work thus licensed is called the contributor's "contributor version".
+
+A contributor's "essential patent claims" are all patent claims owned or controlled by the contributor, whether already acquired or hereafter acquired, that would be infringed by some manner, permitted by this License, of making, using, or selling its contributor version, but do not include claims that would be infringed only as a consequence of further modification of the contributor version.  For purposes of this definition, "control" includes the right to grant patent sublicenses in a manner consistent with the requirements of this License.
+
+Each contributor grants you a non-exclusive, worldwide, royalty-free patent license under the contributor's essential patent claims, to make, use, sell, offer for sale, import and otherwise run, modify and propagate the contents of its contributor version.
+
+In the following three paragraphs, a "patent license" is any express agreement or commitment, however denominated, not to enforce a patent (such as an express permission to practice a patent or covenant not to sue for patent infringement).  To "grant" such a patent license to a party means to make such an agreement or commitment not to enforce a patent against the party.
+
+If you convey a covered work, knowingly relying on a patent license, and the Corresponding Source of the work is not available for anyone to copy, free of charge and under the terms of this License, through a publicly available network server or other readily accessible means, then you must either (1) cause the Corresponding Source to be so available, or (2) arrange to deprive yourself of the benefit of the patent license for this particular work, or (3) arrange, in a manner consistent with the requirements of this License, to extend the patent
+license to downstream recipients.  "Knowingly relying" means you have actual knowledge that, but for the patent license, your conveying the covered work in a country, or your recipient's use of the covered work in a country, would infringe one or more identifiable patents in that country that you have reason to believe are valid.
+
+If, pursuant to or in connection with a single transaction or arrangement, you convey, or propagate by procuring conveyance of, a covered work, and grant a patent license to some of the parties receiving the covered work authorizing them to use, propagate, modify or convey a specific copy of the covered work, then the patent license you grant is automatically extended to all recipients of the covered work and works based on it.
+
+A patent license is "discriminatory" if it does not include within the scope of its coverage, prohibits the exercise of, or is conditioned on the non-exercise of one or more of the rights that are specifically granted under this License.  You may not convey a covered work if you are a party to an arrangement with a third party that is in the business of distributing software, under which you make payment to the third party based on the extent of your activity of conveying the work, and under which the third party grants, to any of the parties who would receive the covered work from you, a discriminatory patent license (a) in connection with copies of the covered work conveyed by you (or copies made from those copies), or (b) primarily for and in connection with specific products or compilations that contain the covered work, unless you entered into that arrangement, or that patent license was granted, prior to 28 March 2007.
+
+Nothing in this License shall be construed as excluding or limiting any implied license or other defenses to infringement that may otherwise be available to you under applicable patent law.
+
+12. No Surrender of Others' Freedom.
+
+If conditions are imposed on you (whether by court order, agreement or otherwise) that contradict the conditions of this License, they do not excuse you from the conditions of this License.  If you cannot convey a covered work so as to satisfy simultaneously your obligations under this License and any other pertinent obligations, then as a consequence you may
+not convey it at all.  For example, if you agree to terms that obligate you to collect a royalty for further conveying from those to whom you convey the Program, the only way you could satisfy both those terms and this License would be to refrain entirely from conveying the Program.
+
+13. Remote Network Interaction; Use with the GNU General Public License.
+
+Notwithstanding any other provision of this License, if you modify the Program, your modified version must prominently offer all users interacting with it remotely through a computer network (if your version supports such interaction) an opportunity to receive the Corresponding Source of your version by providing access to the Corresponding Source from a network server at no charge, through some standard or customary means of facilitating copying of software.  This Corresponding Source shall include the Corresponding Source for any work covered by version 3 of the GNU General Public License that is incorporated pursuant to the following paragraph.
+
+Notwithstanding any other provision of this License, you have permission to link or combine any covered work with a work licensed under version 3 of the GNU General Public License into a single combined work, and to convey the resulting work.  The terms of this License will continue to apply to the part which is the covered work, but the work with which it is combined will remain governed by version 3 of the GNU General Public License.
+
+14. Revised Versions of this License.
+
+The Free Software Foundation may publish revised and/or new versions of the GNU Affero General Public License from time to time.  Such new versions will be similar in spirit to the present version, but may differ in detail to address new problems or concerns.
+
+Each version is given a distinguishing version number.  If the Program specifies that a certain numbered version of the GNU Affero General Public License "or any later version" applies to it, you have the option of following the terms and conditions either of that numbered version or of any later version published by the Free Software Foundation.  If the Program does not specify a version number of the GNU Affero General Public License, you may choose any version ever published by the Free Software Foundation.
+
+If the Program specifies that a proxy can decide which future versions of the GNU Affero General Public License can be used, that proxy's public statement of acceptance of a version permanently authorizes you to choose that version for the Program.
+
+Later license versions may give you additional or different permissions.  However, no additional obligations are imposed on any author or copyright holder as a result of your choosing to follow a later version.
+
+15. Disclaimer of Warranty.
+
+THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU.  SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+
+16. Limitation of Liability.
+
+IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS), EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+17. Interpretation of Sections 15 and 16.
+
+If the disclaimer of warranty and limitation of liability provided above cannot be given local legal effect according to their terms, reviewing courts shall apply local law that most closely approximates an absolute waiver of all civil liability in connection with the Program, unless a warranty or assumption of liability accompanies a copy of the Program in return for a fee.
+
+END OF TERMS AND CONDITIONS
+
+            How to Apply These Terms to Your New Programs
+
+If you develop a new program, and you want it to be of the greatest possible use to the public, the best way to achieve this is to make it free software which everyone can redistribute and change under these terms.
+
+To do so, attach the following notices to the program.  It is safest to attach them to the start of each source file to most effectively state the exclusion of warranty; and each file should have at least the "copyright" line and a pointer to where the full notice is found.
+
+     &lt;one line to give the program's name and a brief idea of what it does.&gt;
+     Copyright (C) &lt;year&gt;  &lt;name of author&gt;
+
+     This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+     This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details.
+
+     You should have received a copy of the GNU Affero General Public License along with this program.  If not, see &lt;http://www.gnu.org/licenses/&gt;.
+
+Also add information on how to contact you by electronic and paper mail.
+
+If your software can interact with users remotely through a computer network, you should also make sure that it provides a way for users to get its source.  For example, if your program is a web application, its interface could display a "Source" link that leads users to an archive of the code.  There are many ways you could offer source, and different solutions will be better for different programs; see section 13 for the specific requirements.
+
+You should also get your employer (if you work as a programmer) or school, if any, to sign a "copyright disclaimer" for the program, if necessary. For more information on this, and how to apply and follow the GNU AGPL, see &lt;http://www.gnu.org/licenses/&gt;.</pre>
+    </details>
+    <a class="repo" href="https://github.com/llw2011/LazyWolf" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#github"/></svg>在 GitHub 查看源码<svg class="external" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <header>
+    <button type="button" data-back hidden aria-label="返回上一步"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    <h2 id="guide-title" tabindex="-1"></h2>
+    <button type="button" aria-label="关闭指南" data-close autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </header>
+  <div class="body">
+    <section data-guide="setup" hidden>
+      <p>已装过？直接打开或管理。要重装，点「安装或修复」。</p>
+      <button type="button" data-role="guest"><span>安装桌面客户端<small>加入已有网络，使用或分享应用</small></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button type="button" data-role="host"><span>提供家里的应用<small>我想创建网络，邀请家人或同事</small></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button type="button" data-role="relay"><span>搭建中继服务器<small>我要用这台公网服务器转接流量</small></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </section>
+    <section data-guide="guest">
+      <div class="choices" role="group" aria-label="用哪台设备连接">
+        <button type="button" data-device="android" aria-pressed="false">安卓手机</button>
+        <button type="button" data-device="windows" aria-pressed="true">Windows 电脑</button>
+      </div>
+      <section data-instructions="android" hidden>
+        <h3>1. 扫码或粘贴邀请</h3>
+        <p>打开懒狼，点「扫描二维码」。收到文字邀请时，先复制邀请，再点「粘贴邀请」→「粘贴」。</p>
+        <h3>2. 确认连接</h3>
+        <p>核对地址，点「添加并连接」，按系统提示允许 VPN。正在使用其他 VPN 时，可先选「仅添加，暂不连接」。</p>
+        <h3>3. 打开应用</h3>
+        <p>看到「已连接」，点「可用应用」。网页直接点「打开」。远程桌面要点「复制」，再把地址粘贴到远程桌面 App。</p>
+      </section>
+      <section data-instructions="windows">
+      <h3>1. 打开懒狼</h3>
+      <p>首次安装选「安装桌面客户端」。装过了，点「打开懒狼」或「更新桌面客户端」。</p>
+      <h3>2. 粘贴邀请</h3>
+      <p>复制收到的邀请。首次使用点「粘贴邀请」。已保存过连接，先断开再点「＋ 添加连接」。</p>
+      <p>在新页面点「粘贴邀请」，核对地址后点「连接」。</p>
+      <h3>3. 打开应用</h3>
+      <p>看到「已连接」后，双击「可用应用」里的网页或远程桌面。</p>
+      <p>「连回家里」就能使用获准的应用。想分享本机应用，请管理员开通「访问与共享」，再点「分享本机」，选好应用后点「下一步」→「提交申请」。</p>
+      <figure>
+        <div class="preview">
+          <button type="button" aria-label="放大或缩小电脑界面" aria-pressed="false" id="zoom">
+            <img src="home.svg#desktop" width="944" height="661" draggable="false" alt="Windows 连接示例，在可用应用中选中书房电脑，下方显示打开远程桌面和复制地址">
+          </button>
+        </div>
+        <figcaption>Windows 界面示例 · <span id="zoom-hint">点图放大</span></figcaption>
+      </figure>
+      </section>
+      <p class="tip">每台设备用一份邀请。已使用或已过期的邀请，请管理员重新发一份。</p>
+    </section>
+    <section data-guide="host" hidden>
+      <h3>1. 设好家庭主机</h3>
+      <p>一个网络只需一台家庭主机。已装好就点「管理家庭主机」。有邀请要加入已有网络？只需安装桌面客户端。</p>
+      <p>自己建网时，选「提供家里的应用」。打开「懒狼管理」，先设好管理员密码。</p>
+      <p>直连时，懒狼会尝试自动识别地址。可在「设置」的「网络与证书信息」里核对。</p>
+      <p>如果提示填写「设备连接地址」，请用家里的公网域名或 IP 加外网端口，例如 <code>home.example.com:51888</code>。请以家里路由器上的实际地址和端口为准。</p>
+      <button type="button" data-role="relay">没有公网 IP？查看中继指南 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <h3>2. 选好要分享的应用</h3>
+      <p>打开「家里的应用」，增强模式下叫「共享的应用」。点「添加应用」，选择应用类型和提供应用的电脑。还没邀请设备时，点「保存应用」。</p>
+      <h3>3. 邀请手机或电脑</h3>
+      <p>在「我的设备」点「邀请设备」，起个名字。若看到「设备用途」，选「连回家里」。勾选要分享的应用，点「出示邀请」。手机扫码，电脑粘贴邀请，请勿公开转发。</p>
+      <details>
+        <summary>已有设备，怎么直接分享？</summary>
+        <p>添加应用时勾选允许使用的设备，点「添加并共享」。</p>
+        <figure><img src="home.svg#console" width="390" height="844" alt="管理页面添加应用时勾选我的手机，再点添加并共享"><figcaption>管理页面示例</figcaption></figure>
+      </details>
+      <details><summary>客户端提示「选择安装包」？</summary>
+        <p>仅在此提示下<a download href="../artifacts/releases/installer/0.1.69/LazyWolf-Setup-Host-0.1.69.exe">下载家庭主机专用包 0.1.69</a>，回到懒狼选择这个文件。安装最新版请用上方 Windows 安装包。</p>
+      </details>
+    </section>
+    <section data-guide="relay" hidden>
+      <div class="choices" role="group" aria-label="中继服务器系统">
+        <button type="button" data-relay-os="windows" aria-pressed="true">Windows</button>
+        <button type="button" data-relay-os="linux" aria-pressed="false">Linux x64</button>
+      </div>
+      <p>收到设备邀请的人无需安装中继。管理员需另备一台有公网地址的服务器，确认能从外网访问两个 TCP 端口，默认是 39743 和 39744。</p>
+      <section data-relay-guide="windows">
+        <h3>1. 安装中继</h3>
+        <p>打开官网安装包，点「检测中继」。如有防火墙提示，处理后再继续。两个端口都能连入，再选「搭建中继服务器」。在设置页再测一次可填入地址，也可手填公网 IP 或域名。</p>
+        <h3>2. 取得配对邀请</h3>
+        <p>打开「懒狼中继」，点「复制配对邀请」。邀请只交给家庭主机管理员，10 分钟内有效，只能用一次。</p>
+      </section>
+      <section data-relay-guide="linux" hidden>
+        <h3>1. 启动中继</h3>
+        <p>把 Linux x64 文件放在公网服务器上。首次使用时，在文件所在目录执行以下命令。先把两处 <code>relay.example.com</code> 换成自己的公网域名或 IPv4 地址。</p>
+        <pre tabindex="0" aria-label="Linux 中继启动示例"><code>chmod +x lazywolf-relay-0.1.69-linux-amd64
+mkdir -m 700 "$HOME/lazywolf-relay-data"
+./lazywolf-relay-0.1.69-linux-amd64 \
+  -data "$HOME/lazywolf-relay-data" \
+  -control-address relay.example.com:39743 \
+  -public-address relay.example.com:39744 \
+  -invite-out invite.txt -interactive</code></pre>
+        <p>看到 <code>READY</code> 后保持终端打开。退出终端会停止这次运行的中继。</p>
+        <h3>2. 取得配对邀请</h3>
+        <p>将数据目录中的 <code>invite.txt</code> 内容和设备访问地址（示例为 <code>relay.example.com:39744</code>）私下交给家庭主机管理员。邀请 10 分钟内有效，仅可用一次。</p>
+      </section>
+      <h3>3. 让家庭主机连上中继</h3>
+      <p>在家庭主机本机打开「懒狼管理」，进入「设置」，将「连接模式」改为「增强模式」，保存设置。如提示重启，请等无人使用时操作。</p>
+      <p>展开「独立中继」，粘贴配对邀请，核对设备访问地址，点「连接中继」。点「刷新」确认已连接。最后在「我的设备」中为每台手机或电脑另发设备邀请。</p>
+    </section>
+  </div>
+</dialog>
+<dialog id="home" aria-labelledby="home-title">
+  <header><h2 id="home-title">在手机上看家里的网页</h2><button type="button" data-close autofocus aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button></header>
+  <div class="body">
+    <h3>要登录或操作，选「网页」</h3><p>请管理员把相册或设备管理页分享给你。在「可用应用」里点「打开」，用自己的浏览器和网站原来的账号登录。</p>
+    <h3>只看状态和统计，选「看板」</h3><p>如果「添加应用」里有「看板」，可以分享无需登录的监控页。点「预览」看一眼，点画面放大。可以滚动，不会误点网页上的开关。</p>
+    <p>已有的「家里的浏览器」仍在懒狼里打开。需要登录时，请管理员另行分享「网页」。</p>
+  </div>
+</dialog>
+<dialog id="office" aria-labelledby="office-title">
+  <header><h2 id="office-title">分享给指定的同事</h2><button type="button" data-close autofocus aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button></header>
+  <div class="body">
+    <h3>1. 两台设备加入同一个网络</h3>
+    <p>管理员开启「增强模式」，在「我的设备」点「邀请设备」。分享应用的电脑选「访问与共享」，只看网页的手机选「连回家里」即可。无需再装家庭主机或中继。</p>
+    <h3>2. 在你的电脑上选应用</h3>
+    <p>打开要分享的应用。回到懒狼，点「分享本机」，选中应用，点「下一步」→「提交申请」。请保持这台电脑在线。</p>
+    <h3>3. 管理员选谁能用</h3>
+    <p>在「我的设备」点「查看申请」→「审核」，勾选同事的设备，点「批准共享」。同事就能在「可用应用」里打开它。</p>
+    <p>等审批时可以「撤回申请」。共享后点「停止共享」，所有人都会失去这项访问权限，本机应用继续运行。</p>
+    <details><summary>电脑已选「连回家里」，现在想分享应用怎么办？</summary>
+      <p>在提供应用的电脑上点「连接设置」→「连接用途」→「申请访问与共享」。接收方无需切换。</p>
+      <p>管理员在「我的设备」点「用途待审批」→「下一步，核对权限」。选好切换后还能用的应用，点「批准切换」。</p>
+      <p>改为「连回家里」时，如果这台电脑还在对外共享，先核对会移除的应用。点「停止共享并批准切换」会同时移除这些共享和授权，无需关闭 Windows 远程桌面。</p>
+    </details>
+  </div>
+</dialog>
+<dialog id="privacy" aria-labelledby="privacy-title">
+  <header><h2 id="privacy-title">手机隐私保护</h2><button type="button" data-close autofocus aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button></header>
+  <div class="body">
+    <h3>关了「用户体验计划」，还会发送数据吗？</h3>
+    <p>有可能。在部分国行安卓手机的测试中，关掉这项设置后，预装服务仍在注册设备时发送了设备标识和已安装的应用清单。具体情况因机型和系统版本而异。</p>
+    <div class="choices" role="group" aria-label="选择保护方式">
+      <button type="button" data-protect="phone" aria-pressed="true">手机限制联网</button>
+      <button type="button" data-protect="usb" aria-pressed="false">电脑检查应用</button>
+    </div>
+    <section data-protection="phone">
+      <h3>先找到应用</h3>
+      <p>在 Android 10 或更新的手机上连接懒狼。打开「管理连接」里的「隐私防护」，开启「连接时应用防护规则」。看看「隐私建议」，或选「全部可见联网应用」搜索。</p>
+      <h3>限制这个应用联网</h3>
+      <p>打开应用「详情」，点「限制连接」。如有其他应用会受影响，先核对名单。点「保存设置」后，懒狼 VPN 运行期间，该应用将无法访问互联网和家里的应用。</p>
+      <details><summary>怎么知道拦住了？</summary><p>回到「详情」，能识别来源时会显示本次拦截结果。拦截记录只能说明挡住了连接，无法判断它想发送什么。没看到记录也不能断定应用从未联网。</p></details>
+      <details><summary>想恢复联网，或只限制上网？</summary><p>想恢复时，在「详情」点「解除限制」。如果还勾选了上网限制，也要取消勾选，最后点「保存设置」。</p><p>只想限制上网、保留对家里应用的访问时，在「默认放行」下勾选「限制上网的应用」并保存。限制上网可能影响通知和同步。</p></details>
+    </section>
+    <section data-protection="usb" hidden>
+      <h3>手机找不到预装应用？</h3>
+      <p>在 Windows 版懒狼里打开「手机应用清理」，不用邀请，手机也不用切换 VPN。用数据线连接手机，只允许自己的电脑进行 USB 调试。</p>
+      <h3>先看用途，再决定要不要停用</h3>
+      <p>点「查找手机」，选中手机后点「扫描应用」。选中应用查看可能的影响。权限和网址只能提供线索，不能证明它上传了个人信息。</p>
+      <p>确认用不到时，优先选「停用应用」。操作结束后，把 USB 调试恢复原状。</p>
+      <details><summary>停用后怎么恢复？</summary><p>在原电脑用同一账户连接这部手机，重新扫描，选中应用后点「恢复应用」。系统关键应用可能不允许停用。卸载可能丢失数据，即使恢复应用也无法保证找回。</p></details>
+    </section>
+  </div>
+</dialog>
+<dialog id="agent" aria-labelledby="agent-title">
+  <header><h2 id="agent-title">接入 Muse Agent</h2><button type="button" data-close autofocus aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button></header>
+  <div class="body">
+    <p>先搭好家庭主机，确保 Muse 能通过 HTTPS 访问懒狼管理地址。</p>
+    <h3>1. 按需开通只读权限</h3>
+    <p data-setup-for="file">在应用页点「共享文件夹（AI 助手专用）」→「添加共享文件夹」。只选放报价单的文件夹，等它显示「可浏览」。</p>
+    <p data-setup-for="power" hidden>需要已有的免登录用电看板，助手需支持读图。在应用页点「添加应用」→「看板」，填入用电看板地址。如果已经添加过，跳过这一步。</p>
+    <p>在「设置」→「AI 助手」点「添加助手」，填名称和有效期。</p>
+    <p data-setup-for="file">将「共享文件」设为「仅查看」，勾选刚才的文件夹和所在电脑。只找文件，可以取消「查看设备和应用」。</p>
+    <p data-setup-for="pc" hidden>让电脑连上懒狼。勾选「查看设备和应用」和「查询服务状态」，选这台电脑的「懒狼客户端」和「远程桌面」。在「访问范围」只留这台电脑，普通应用选「不开放」。</p>
+    <p data-setup-for="album" hidden>只勾选「查看设备和应用」。在「访问范围」选要查的设备，普通应用只留「家庭相册」。助手看到的是授权名单，无需登录相册。</p>
+    <p data-setup-for="power" hidden>取消「查看设备和应用」，只勾选「读取看板快照」，选中用电看板。助手每次只能看一张图，不能点击或输入。撤销后不会再发送新图，已发送的图片无法收回。</p>
+    <h3>2. 导入 Muse 的私密配置</h3>
+    <p>点「创建授权」，核对并确认。选「下载接入文件」或「复制接入说明」，在 Muse 里导入。两者都含访问凭证，请勿发到聊天里。无需提供管理员密码。</p>
+    <h3>3. 在聊天里试一句</h3>
+    <p id="agent-sample"></p>
+    <details data-setup-for="power" hidden><summary>已接入的助手怎么改看板？</summary>
+      <p>在「设置」→「AI 助手」点「编辑权限」，勾选「读取看板快照」，只选想分享的看板。点「保存权限」→「确认保存」，无需重新导入。看板改址或换证后，需移除失效项并重新勾选。</p>
+    </details>
+    <details data-setup-for="file"><summary>已经接入，怎么加一个文件夹？</summary>
+      <p>先添加共享文件夹。显示「可浏览」后，到「设置」→「AI 助手」点「编辑权限」。</p>
+      <p>把「共享文件」改为「仅查看」，勾选文件夹。若提示电脑未选中，点「同时允许」会把它加入范围，其他权限也会适用于它。普通应用和共享文件夹可以分开选。核对后点「保存权限」→「确认保存」。原接入文件继续有效。</p>
+      <p>只有需要上传、修改或删除共享文件时才选「查看、修改和删除」。如果文件夹打不开，请先更新提供文件夹的电脑，连接后点「重新检查」。</p>
+    </details>
+    <details><summary>还能让助手做什么？</summary>
+      <p>勾选「查看设备和应用」后，可以问「现在有几台设备在线？」在「编辑权限」还可以单独允许查询服务状态、代发设备邀请、管理应用授权或查看操作记录。</p>
+      <p>仍在使用 0.1.42 的管理员请先升级，旧版只读权限还包括日志和分享给 AI 助手的文件。</p>
+    </details>
+    <details><summary>怎么收回权限？</summary><p>不再使用助手，或怀疑接入文件泄露时，打开「设置」里的「AI 助手」，找到对应授权并撤销。</p></details>
+  </div>
+</dialog>
+<dialog id="updates" aria-labelledby="updates-title">
+  <header><h2 id="updates-title">更新内容</h2><button type="button" data-close autofocus aria-label="关闭"><svg aria-hidden="true"><use href="#close"/></svg></button></header>
+  <div class="body">
+    <h3>Windows 安装包 0.1.74</h3>
+    <p>内含桌面客户端 0.1.49、家庭主机 0.1.72 和独立中继 0.1.69。向导会识别已安装的组件，管理本机无需邀请。</p>
+    <p>打开或还原窗口时，会自动核对设备授权。管理员停用设备后，电脑会停止连接并提示原因。</p>
+    <p>在「本机组件」查看运行状态。卸载前会请你确认两次，并先备份数据。</p>
+    <p>分享本机应用时，电脑选「访问与共享」，在「分享本机」提交申请。管理员选好接收设备后点「批准共享」。接收方保留「连回家里」即可。</p>
+    <p>「手机应用清理」里，无法停用、恢复或卸载应用时会提示原因。</p>
+    <h3>其他实用功能</h3>
+    <p>给助手开启「读取看板快照」，就能请它看一眼家里的用电曲线。也可以让它查询已授权的服务状态。</p>
+    <p>登录或操作选「网页」，只看监控和统计选「看板」。只读看板可以预览、放大和滚动。</p>
+    <p>已有「家里的浏览器」可点「管理 → 另建网页」。原窗口和设备授权保留，新网页需重新选择设备。</p>
+    <p>打开网页时，点「换浏览器」可临时选择 Chrome 或 Edge。</p>
+    <h3>安卓版 0.1.34</h3>
+    <p>回到首页时自动核对授权。设备已停用会有明确提示。暂时断网时，手机会保留连接信息。</p>
+    <h3>Linux x64 中继 0.1.69</h3>
+    <p>已有中继可以继续用。只想加入已有网络的手机和电脑无需安装中继。</p>
+    <h3>已经装过懒狼？</h3>
+    <p>电脑点「检查更新」即可查看版本和来源。加入网络后由管理员发布更新。未加入时，装有家庭主机的电脑查本机，其他电脑查官网。</p>
+    <p>手机更新入口在「管理连接」里的「关于懒狼」。</p>
+    <details><summary>家庭主机和中继怎么更新？</summary>
+      <p>在原电脑上重新运行 Windows 安装包。如果只看到管理入口，先点「安装或修复」，再选原来的用途。</p>
+      <p>家庭主机请在空闲时先到 Windows「服务」停止 LazyWolf，安装后再启动。</p>
+      <p>更新 Windows 中继前先关闭「懒狼中继」窗口。确认重启正在运行的中继时，连接会短暂中断。</p>
+    </details>
+    <p>旧版找不到更新入口？从本页下载安装包，选择原来的用途即可。</p>
+  </div>
+</dialog>
+</body>
+</html>

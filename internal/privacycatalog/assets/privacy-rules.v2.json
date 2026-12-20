@@ -1,0 +1,193 @@
+{
+  "schema": 2,
+  "id": "public-evidence-20261130.3",
+  "rules": [
+    {
+      "id": "unicom-systemhelper-hyperos3",
+      "package": "com.mobiletools.systemhelper",
+      "category": "carrier-registration",
+      "confidence": "reported-transfer",
+      "title": {"zh": "中国联通设备注册", "en": "China Unicom device registration"},
+      "reason": {"zh": "研究者对照手机记录与发往 dm.wo.com.cn:18080 的流量，确认报文含设备和 SIM 标识、位置记录及应用清单。", "en": "The researcher matched local records to traffic sent to dm.wo.com.cn:18080 and recovered device and SIM identifiers, location records and an app list."},
+      "scope": {"zh": "小米 HyperOS 3.0，Android 16，组件 3.0.1-20260313（版本码 34）。作者隐去机型。", "en": "One Xiaomi device running HyperOS 3.0 and Android 16, component 3.0.1-20260313 (version code 34). Model withheld."},
+      "impact": {"zh": "运营商的设备注册和网络诊断可能受影响。", "en": "Carrier registration and network diagnostics may be affected."},
+      "source": {"name": "acxun · HyperOS 3", "url": "https://github.com/acxun/hyperos-dm-report/blob/d9c14777a9a35ebd821774d8f688857ab9a28451/docs/report_public.md"}
+    },
+    {
+      "id": "unicom-systemhelper-redmi-k60",
+      "package": "com.mobiletools.systemhelper",
+      "category": "carrier-registration",
+      "confidence": "review-lead",
+      "title": {"zh": "中国联通设备注册", "en": "China Unicom device registration"},
+      "reason": {"zh": "样本代码每小时采集位置信号，默认每 12 小时安排信号上报。发送路径指向 dm.wo.com.cn:18081，特定 TLS 错误时改用 18080。报告未提供该次传输的实测载荷。", "en": "The APK schedules hourly location and signal sampling and a signal report every 12 hours. Code uses dm.wo.com.cn:18081 and falls back to 18080 on certain TLS errors. The report does not supply a captured payload for this sample."},
+      "scope": {"zh": "2026 年 11 月公开的 Redmi K60 Ultra 预装 APK。报告未注明应用版本及 ROM 构建号。", "en": "Preinstalled Redmi K60 Ultra APK examined in November 2026. App version and ROM build unspecified."},
+      "impact": {"zh": "运营商的设备注册和网络诊断可能受影响。", "en": "Carrier registration and network diagnostics may be affected."},
+      "source": {"name": "windofsummer · 吾爱破解", "url": "https://www.52pojie.cn/thread-2137275-1-1.html"}
+    },
+    {
+      "id": "mobile-registration-redmi",
+      "package": "com.miui.dmregservice",
+      "category": "carrier-registration",
+      "confidence": "reported-transfer",
+      "title": {"zh": "中国移动设备注册", "en": "China Mobile device registration"},
+      "reason": {"zh": "研究者在发往 a.fxltsbl.com 的 HTTPS 注册相关请求中读到已安装应用的包名清单。", "en": "The researchers observed installed package names in registration-related HTTPS traffic to a.fxltsbl.com."},
+      "scope": {"zh": "国行 Redmi Note 11，Android 11，MIUI 12.5.4.0 RGBCNXM。论文未单列 APK 版本。", "en": "Chinese Redmi Note 11 firmware, Android 11, MIUI 12.5.4.0 RGBCNXM. APK version unspecified."},
+      "impact": {"zh": "运营商的设备注册和网络诊断可能受影响。", "en": "Carrier registration and network diagnostics may be affected."},
+      "source": {"name": "WiSec 2023 · Liu, Leith & Patras", "url": "https://www.scss.tcd.ie/Doug.Leith/pubs/wisecfp034-liu.pdf"}
+    },
+    {
+      "id": "mobile-registration-coloros",
+      "package": "com.coloros.regservice",
+      "category": "carrier-registration",
+      "confidence": "reported-transfer",
+      "title": {"zh": "中国移动设备注册", "en": "China Mobile device registration"},
+      "reason": {"zh": "研究者在发往 a.fxltsbl.com 的 HTTPS 注册相关请求中读到已安装应用的包名清单。", "en": "The researchers observed installed package names in registration-related HTTPS traffic to a.fxltsbl.com."},
+      "scope": {"zh": "国行一加 9R（LE2100_11_A.05）与 realme Q3 Pro（RMX2205_11_A.13），均为 Android 11。论文未单列 APK 版本。", "en": "Chinese OnePlus 9R (LE2100_11_A.05) and realme Q3 Pro (RMX2205_11_A.13) firmware, both Android 11. APK version unspecified."},
+      "impact": {"zh": "运营商的设备注册和网络诊断可能受影响。", "en": "Carrier registration and network diagnostics may be affected."},
+      "source": {"name": "WiSec 2023 · Liu, Leith & Patras", "url": "https://www.scss.tcd.ie/Doug.Leith/pubs/wisecfp034-liu.pdf"}
+    },
+    {
+      "id": "telecom-registration-hyperos3",
+      "package": "com.xiaomi.registration",
+      "category": "carrier-registration",
+      "confidence": "review-lead",
+      "title": {"zh": "中国电信设备注册", "en": "China Telecom device registration"},
+      "reason": {"zh": "研究者在代码中找到设备和 SIM 标识字段，本地偏好记录显示此前注册成功；该次请求和响应未被捕获，具体发出的字段仍待核实。", "en": "Code includes device and SIM identifiers. Stored preferences indicate a prior registration. The request and response were not captured, so the transmitted fields remain unverified."},
+      "scope": {"zh": "一台小米 HyperOS 3.0、Android 16 手机，组件 15.1.22（版本码 63）。作者隐去机型。", "en": "One Xiaomi device running HyperOS 3.0 and Android 16, component 15.1.22 (version code 63). Model withheld."},
+      "impact": {"zh": "运营商的设备注册和网络诊断可能受影响。", "en": "Carrier registration and network diagnostics may be affected."},
+      "source": {"name": "acxun · HyperOS 3", "url": "https://github.com/acxun/hyperos-dm-report/blob/d9c14777a9a35ebd821774d8f688857ab9a28451/docs/report_public.md"}
+    },
+    {
+      "id": "huawei-telecom-sms-registration",
+      "package": "com.huawei.android.AutoRegSms",
+      "category": "carrier-registration",
+      "confidence": "review-lead",
+      "title": {"zh": "电信短信注册（华为）", "en": "Telecom SMS registration (Huawei)"},
+      "reason": {"zh": "TelemetryCleaner 将此包列为短信注册组件。清单记录了卸载验证，未提供实际发出的短信。", "en": "TelemetryCleaner lists this package for SMS registration and reports uninstall verification. It provides no record of a sent message."},
+      "scope": {"zh": "上游清单列于华为及旧测试手机机型，未注明固件或应用版本。", "en": "Listed for Huawei and older Honor devices. Firmware and app versions are unspecified."},
+      "impact": {"zh": "停用或卸载可能影响运营商注册。VPN 无法拦截短信。", "en": "Disabling or removing this app may affect carrier registration. A VPN cannot block SMS."},
+      "source": {"name": "TelemetryCleaner · 运营商组件清单", "url": "https://github.com/Eynnzerr/TelemetryCleaner/blob/94aadefd6b1bec80552be86634acb1bc779375af/README.md#L43-L64"}
+    },
+    {
+      "id": "honor-telecom-sms-registration",
+      "package": "com.hihonor.android.AutoRegSms",
+      "category": "carrier-registration",
+      "confidence": "review-lead",
+      "title": {"zh": "电信短信注册（测试手机）", "en": "Telecom SMS registration (Honor)"},
+      "reason": {"zh": "TelemetryCleaner 将此包列为短信注册组件。清单记录了卸载验证，未提供实际发出的短信。", "en": "TelemetryCleaner lists this package for SMS registration and reports uninstall verification. It provides no record of a sent message."},
+      "scope": {"zh": "上游清单列于测试手机机型，未注明固件或应用版本。", "en": "Listed for Honor devices. Firmware and app versions are unspecified."},
+      "impact": {"zh": "停用或卸载可能影响运营商注册。VPN 无法拦截短信。", "en": "Disabling or removing this app may affect carrier registration. A VPN cannot block SMS."},
+      "source": {"name": "TelemetryCleaner · 运营商组件清单", "url": "https://github.com/Eynnzerr/TelemetryCleaner/blob/94aadefd6b1bec80552be86634acb1bc779375af/README.md#L43-L64"}
+    },
+    {
+      "id": "adups-fota-blu",
+      "package": "com.adups.fota",
+      "category": "system-update",
+      "confidence": "reported-transfer",
+      "title": {"zh": "ADUPS 系统更新", "en": "ADUPS system updates"},
+      "reason": {"zh": "CERT.LV 研究者展示了发往 blu.adsunflower.com 的更新检查报文，其中带有 IMEI 和系统构建信息。", "en": "CERT.LV showed that an update check sent to blu.adsunflower.com contained an IMEI and firmware build information."},
+      "scope": {"zh": "BLU ADVANCE 5.0 HD，Android 6.0，AdupsFota 4.1.0.0。来自 2017 年研究。", "en": "BLU ADVANCE 5.0 HD, Android 6.0, AdupsFota 4.1.0.0. Report published in 2017."},
+      "impact": {"zh": "手机可能收不到系统更新和安全补丁。", "en": "Your phone may stop receiving system updates and security patches."},
+      "source": {"name": "Jānis Džeriņš · CERT.LV (2017)", "url": "https://www.cert.lv/uploads/janisdzerinshandoutne.pdf"}
+    },
+    {
+      "id": "swiftkey-huawei-diagnostics",
+      "package": "com.touchtype.swiftkey",
+      "category": "diagnostics",
+      "confidence": "reported-transfer",
+      "title": {"zh": "SwiftKey 输入法", "en": "SwiftKey keyboard"},
+      "reason": {"zh": "研究者观测到预装输入法向 in.appcenter.ms 发送崩溃调用堆栈。另一路使用统计包含输入法所在的应用名称和输入字符数。", "en": "The researchers observed crash stack traces sent to in.appcenter.ms. Separate usage events included the foreground app name and the number of characters entered."},
+      "scope": {"zh": "华为 MAR-LX1B，Android 9，EMUI 9.1.0，系统构建 9.1.0.372。报告未列出应用版本。", "en": "Huawei MAR-LX1B with Android 9 and EMUI 9.1.0, build 9.1.0.372. App version unspecified."},
+      "impact": {"zh": "输入法的在线功能可能无法使用。", "en": "The keyboard's online features may be unavailable."},
+      "source": {"name": "Liu, Patras & Leith (2021)", "url": "https://www.scss.tcd.ie/Doug.Leith/Android_privacy_report.pdf"}
+    },
+    {
+      "id": "huawei-systemmanager-security-sdks",
+      "package": "com.huawei.systemmanager",
+      "category": "preinstalled-sdk",
+      "confidence": "reported-transfer",
+      "title": {"zh": "华为手机管家", "en": "Huawei Phone Manager"},
+      "reason": {"zh": "研究者在手机管家内识别出 Avast 与奇虎 360 的 SDK。安装应用时，手机管家向 Avast 发送应用信息，还会定期向 360 的服务器发送设备信息。", "en": "Researchers identified Avast and Qihoo 360 SDKs inside Phone Manager. They observed app information sent to Avast on installation and periodic transfers of device information to Qihoo 360."},
+      "scope": {"zh": "华为 MAR-LX1B，Android 9，EMUI 9.1.0，系统构建 9.1.0.372。报告未列出应用版本。", "en": "Huawei MAR-LX1B with Android 9 and EMUI 9.1.0, build 9.1.0.372. App version unspecified."},
+      "impact": {"zh": "手机管家的在线安全扫描可能无法使用。", "en": "Phone Manager's online security scans may be unavailable."},
+      "source": {"name": "Liu, Patras & Leith (2021)", "url": "https://www.scss.tcd.ie/Doug.Leith/Android_privacy_report.pdf"}
+    },
+    {
+      "id": "embedded-graph-sdk-survey",
+      "package": "",
+      "category": "preinstalled-sdk",
+      "confidence": "review-lead",
+      "title": {"zh": "预装应用内的 Facebook Graph SDK", "en": "Facebook Graph SDK in preinstalled apps"},
+      "reason": {"zh": "研究者在 806 个预装应用样本中识别出 Graph SDK，其中包括厂商和运营商签名的应用。这一静态识别不能说明某个宿主发出了哪些数据。", "en": "The study identified the Graph SDK in 806 preinstalled app samples, including vendor- and carrier-signed apps. This static finding did not establish what any particular host sent."},
+      "scope": {"zh": "IEEE S&P 2020 论文中的固件样本。汇总结果没有给出可据此匹配的具体宿主包及版本。", "en": "Firmware sample set in the 2020 IEEE S&P paper. The aggregate result does not identify a particular host package and version for matching."},
+      "impact": {"zh": "本条只供查阅。识别内嵌 SDK，需要核对具体宿主和版本。", "en": "Research reference only. Identifying an embedded SDK requires evidence for a specific host and version."},
+      "source": {"name": "Gamba et al. · IEEE S&P 2020", "url": "https://zenodo.org/records/3457900"}
+    },
+    {
+      "id": "oplus-device-data-service",
+      "package": "com.oplus.statistics.rom",
+      "category": "diagnostics",
+      "confidence": "review-lead",
+      "title": {"zh": "数据基础服务", "en": "Device data service"},
+      "reason": {"zh": "静态分析发现应用清单、每日活跃度和应用启动事件的上报代码。报告未确认最终接收域名，也未提供这些事件的实传记录。", "en": "Static analysis identified code for reporting app lists, daily activity and app launches. The report does not establish the receiving domain or document a transfer of these events."},
+      "scope": {"zh": "ColorOS 组件 5.8.62.00（版本码 530806200），原报告第 2.3–2.4 节。", "en": "ColorOS component 5.8.62.00 (version code 530806200), sections 2.3–2.4 of the report."},
+      "impact": {"zh": "限制联网或停用可能影响系统使用统计。", "en": "Restricting connections or disabling this service may affect system usage statistics."},
+      "source": {"name": "tomac4t · ColorOS 隐私审计", "url": "https://github.com/tomac4t/coloros-privacy-audit/blob/0e1fddfed820e990bbf9b7707b03623334535915/report-phase5-purpose-and-destination.md"}
+    },
+    {
+      "id": "noir-miui-analytics",
+      "package": "com.miui.analytics",
+      "category": "telemetry",
+      "confidence": "review-lead",
+      "title": {"zh": "使用统计", "en": "Usage statistics"},
+      "reason": {"zh": "NOIR 的分类源码将这个包列为统计或遥测线索。该条目没有附带流量记录。", "en": "NOIR's classifier lists this package under telemetry. The entry includes no traffic trace."},
+      "scope": {"zh": "NOIR 提交 7b14d6c6 的包名清单。该来源未注明固件或应用版本。", "en": "Package list at NOIR commit 7b14d6c6. Firmware and app versions unspecified."},
+      "impact": {"zh": "使用统计和故障诊断可能受影响。", "en": "Usage statistics and diagnostics may be affected."},
+      "source": {"name": "NOIR · Classifier.kt", "url": "https://github.com/Verlintas/NOIR/blob/7b14d6c6ac751b291df3936844aa6291d3790fb5/core/src/commonMain/kotlin/app/noir/core/Classifier.kt"}
+    },
+    {
+      "id": "noir-miui-misight",
+      "package": "com.miui.misightservice",
+      "category": "diagnostics",
+      "confidence": "review-lead",
+      "title": {"zh": "系统诊断", "en": "System diagnostics"},
+      "reason": {"zh": "NOIR 的分类源码将这个包列为统计或遥测线索。该条目没有附带流量记录。", "en": "NOIR's classifier lists this package under telemetry. The entry includes no traffic trace."},
+      "scope": {"zh": "NOIR 提交 7b14d6c6 的包名清单。该来源未注明固件或应用版本。", "en": "Package list at NOIR commit 7b14d6c6. Firmware and app versions unspecified."},
+      "impact": {"zh": "系统故障诊断可能受影响。", "en": "System diagnostics may be affected."},
+      "source": {"name": "NOIR · Classifier.kt", "url": "https://github.com/Verlintas/NOIR/blob/7b14d6c6ac751b291df3936844aa6291d3790fb5/core/src/commonMain/kotlin/app/noir/core/Classifier.kt"}
+    },
+    {
+      "id": "noir-xiaomi-onetrack",
+      "package": "com.xiaomi.security.onetrack",
+      "category": "telemetry",
+      "confidence": "review-lead",
+      "title": {"zh": "系统事件统计", "en": "System event statistics"},
+      "reason": {"zh": "NOIR 的分类源码将这个包列为统计或遥测线索。该条目没有附带流量记录。", "en": "NOIR's classifier lists this package under telemetry. The entry includes no traffic trace."},
+      "scope": {"zh": "NOIR 提交 7b14d6c6 的包名清单。该来源未注明固件或应用版本。", "en": "Package list at NOIR commit 7b14d6c6. Firmware and app versions unspecified."},
+      "impact": {"zh": "部分系统使用统计可能缺失。", "en": "Some system usage statistics may be missing."},
+      "source": {"name": "NOIR · Classifier.kt", "url": "https://github.com/Verlintas/NOIR/blob/7b14d6c6ac751b291df3936844aa6291d3790fb5/core/src/commonMain/kotlin/app/noir/core/Classifier.kt"}
+    },
+    {
+      "id": "noir-miui-powerinsight",
+      "package": "com.miui.powerinsight",
+      "category": "diagnostics",
+      "confidence": "review-lead",
+      "title": {"zh": "耗电分析", "en": "Battery usage analysis"},
+      "reason": {"zh": "NOIR 的分类源码将这个包列为统计或遥测线索。该条目没有附带流量记录。", "en": "NOIR's classifier lists this package under telemetry. The entry includes no traffic trace."},
+      "scope": {"zh": "NOIR 提交 7b14d6c6 的包名清单。该来源未注明固件或应用版本。", "en": "Package list at NOIR commit 7b14d6c6. Firmware and app versions unspecified."},
+      "impact": {"zh": "耗电分析和故障诊断可能受影响。", "en": "Battery usage analysis and diagnostics may be affected."},
+      "source": {"name": "NOIR · Classifier.kt", "url": "https://github.com/Verlintas/NOIR/blob/7b14d6c6ac751b291df3936844aa6291d3790fb5/core/src/commonMain/kotlin/app/noir/core/Classifier.kt"}
+    },
+    {
+      "id": "noir-miui-systemads",
+      "package": "com.miui.systemadsolution",
+      "category": "ads",
+      "confidence": "review-lead",
+      "title": {"zh": "系统广告服务", "en": "System ad service"},
+      "reason": {"zh": "NOIR 的分类源码将这个包列为广告线索。该条目没有附带流量记录。", "en": "NOIR's classifier lists this package under advertising. The entry includes no traffic trace."},
+      "scope": {"zh": "NOIR 提交 7b14d6c6 的包名清单。该来源未注明固件或应用版本。", "en": "Package list at NOIR commit 7b14d6c6. Firmware and app versions unspecified."},
+      "impact": {"zh": "部分应用的广告可能不再显示。", "en": "Some apps may stop displaying ads."},
+      "source": {"name": "NOIR · Classifier.kt", "url": "https://github.com/Verlintas/NOIR/blob/7b14d6c6ac751b291df3936844aa6291d3790fb5/core/src/commonMain/kotlin/app/noir/core/Classifier.kt"}
+    }
+  ]
+}

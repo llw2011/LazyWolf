@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <application>
+        <service android:name="local.lazywolf.client.vpn.LwVpnService" tools:node="remove" />
+        <service android:name="local.lazywolf.client.vpn.NativeWorkerService" tools:node="remove" />
+        <activity android:name="local.lazywolf.client.UiAcceptanceActivity"
+            android:exported="true" android:launchMode="singleTop" />
+    </application>
+</manifest>

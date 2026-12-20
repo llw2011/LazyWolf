@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>懒狼 · 控制台</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<svg class="svg-library" aria-hidden="true"><defs>
+<symbol id="wolf" viewBox="0 0 96 96"><path fill="currentColor" d="M22 22 38 34 48 31 58 34 74 22 71 58 48 76 25 58Z"/><path class="wolf-eyes" d="m34 48 10 4-7 3Zm28 0-10 4 7 3ZM43 61h10l-5 5Z"/></symbol>
+<symbol id="devices-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="11" rx="2"/><path d="M7 20h6m-3-5v5"/><rect x="17" y="10" width="4" height="10" rx="1"/></symbol>
+<symbol id="services-icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/><path d="M8 6.5h.01M8 17.5h.01M12 6.5h4m-4 11h4"/></symbol>
+<symbol id="settings-icon" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></symbol>
+<symbol id="logs-icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+<symbol id="external-icon" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14m0-9H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="refresh-icon" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6.1 6a8 8 0 0 1 13.6 4M4.3 14A8 8 0 0 0 18 18"/></symbol>
+<symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</defs></svg>
+
+<div id="msg" class="notice" role="status" aria-live="polite" hidden>
+  <p id="msgText"></p>
+  <button type="button" id="msgDismiss" class="notice-dismiss" aria-label="关闭提示" hidden>关闭</button>
+</div>
+
+<section id="opening" class="auth-screen">
+  <div class="auth-card">
+    <svg class="auth-mark" aria-hidden="true"><use href="#wolf"/></svg>
+    <p id="openingStatus" class="muted" role="status">正在打开控制台…</p>
+    <button id="openRetry" class="button secondary wide" type="button" hidden>重试</button>
+  </div>
+</section>
+
+<section id="setup" class="auth-screen" hidden>
+  <div class="auth-card">
+    <svg class="auth-mark" aria-hidden="true"><use href="#wolf"/></svg>
+    <h1>欢迎使用懒狼</h1>
+    <p class="auth-caption">设好管理员密码，就能邀请设备加入。</p>
+    <form id="setupForm" hidden>
+      <div class="field">
+        <label for="setupPw">管理员密码</label>
+        <input id="setupPw" name="password" type="password" autocomplete="new-password" required minlength="12" placeholder="至少 12 个字符" enterkeyhint="next">
+      </div>
+      <div class="field">
+        <label for="setupPw2">确认密码</label>
+        <input id="setupPw2" name="password_confirm" type="password" autocomplete="new-password" required placeholder="再输一次密码" enterkeyhint="done">
+        <p class="field-help">设好后此页自动关闭；之后可在本机命令行改密。</p>
+      </div>
+      <p id="setupError" class="form-message" role="alert" hidden></p>
+      <button id="setupSubmit" class="button primary wide" type="submit" data-mutation>开启控制台</button>
+    </form>
+    <div id="setupInsecure">
+      <p class="muted">请用 HTTPS 安全连接打开此页后再设密码。</p>
+      <p class="field-help">也可在服务器本机执行：</p>
+      <code class="setup-command">lazywolf passwd</code>
+      <button id="setupRefresh" class="button secondary wide" type="button">设好后刷新</button>
+    </div>
+  </div>
+</section>
+
+<section id="auth" class="auth-screen" hidden>
+  <form id="login" class="auth-card">
+    <svg class="auth-mark" aria-hidden="true"><use href="#wolf"/></svg>
+    <h1>懒狼</h1>
+    <p class="auth-caption">让距离，呆在屏幕内。</p>
+    <div class="field">
+      <label for="pw">管理员密码</label>
+      <input id="pw" name="password" type="password" autocomplete="current-password" required placeholder="输入密码" enterkeyhint="go">
+    </div>
+    <label id="rememberOption" class="remember-login" hidden>
+      <input id="rememberLogin" name="remember" type="checkbox" autocomplete="off" aria-describedby="rememberHint" data-mutation>
+      在此设备上保持登录 30 天
+    </label>
+    <p id="rememberHint" class="field-help" role="status"></p>
+    <button id="loginSubmit" class="button primary wide" type="submit" data-mutation>进入控制台</button>
+    <p id="loginError" class="form-message" role="alert" hidden></p>
+    <a class="site-link" href="/lazywolf/home/" target="_blank" rel="noopener noreferrer" aria-label="懒狼官网（新标签页打开）">懒狼官网<svg aria-hidden="true"><use href="#external-icon"/></svg></a>
+  </form>
+</section>
+
+<div id="app" class="app-shell" hidden>
+  <aside class="sidebar">
+    <a class="brand" href="#devices" aria-label="懒狼控制台首页">
+      <svg aria-hidden="true"><use href="#wolf"/></svg>
+      <span>懒狼<small>LAZYWOLF</small></span>
+    </a>
+    <nav class="navigation" aria-label="主导航">
+      <button type="button" class="nav-item active" data-page="devices" aria-current="page"><svg aria-hidden="true"><use href="#devices-icon"/></svg><span>我的设备</span></button>
+      <button type="button" class="nav-item" data-page="services"><svg aria-hidden="true"><use href="#services-icon"/></svg><span id="appsNavLabel">家里的应用</span></button>
+      <button type="button" class="nav-item" data-page="settings"><svg aria-hidden="true"><use href="#settings-icon"/></svg><span>设置</span></button>
+      <button type="button" class="nav-item" data-page="logs"><svg aria-hidden="true"><use href="#logs-icon"/></svg><span>日志</span></button>
+      <a class="nav-item site-link" href="/lazywolf/home/" target="_blank" rel="noopener noreferrer" aria-label="懒狼官网（新标签页打开）"><svg aria-hidden="true"><use href="#external-icon"/></svg><span>懒狼官网</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <span id="version" class="version"></span>
+      <button id="logout" type="button" class="quiet-button" data-mutation>退出登录</button>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="page-header">
+      <div class="page-title-group">
+        <h1 id="pageTitle">我的设备</h1>
+        <p id="pageSubtitle" class="page-subtitle"></p>
+        <div class="status-strip" aria-label="运行概况">
+          <span class="runtime-pill"><span id="engineDot" class="status-dot"></span><span id="engineLabel">正在连接</span></span>
+          <span class="stat-pill"><strong id="onlineCount">—</strong> 在线</span>
+          <span class="stat-pill"><strong id="deviceCount">—</strong> 台设备</span>
+          <span class="stat-pill"><strong id="serviceCount">—</strong> 个应用</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="refresh" type="button" class="icon-button" aria-label="刷新状态" title="刷新"><svg aria-hidden="true"><use href="#refresh-icon"/></svg></button>
+        <button id="addDeviceOpen" type="button" class="button primary" data-mutation><span aria-hidden="true">＋</span> 邀请设备</button>
+        <button id="addServiceOpen" type="button" class="button primary" data-mutation hidden><span aria-hidden="true">＋</span> 添加应用</button>
+        <button id="agentOpen" type="button" class="button secondary" aria-controls="tokenFold" hidden>AI 助手</button>
+        <button id="exportLogsOpen" type="button" class="button secondary" hidden>导出已保存的记录</button>
+      </div>
+    </header>
+
+    <section id="auditNotice" class="audit-notice" role="status" aria-live="polite" hidden>
+      <p id="auditNoticeText">有操作没记进日志，去查看</p>
+      <div class="audit-notice-actions">
+        <button type="button" id="auditNoticeOpen" class="button primary small">去查看</button>
+        <button type="button" id="auditAck" class="button secondary small" data-mutation>我知道了</button>
+      </div>
+    </section>
+
+    <p id="storageWarning" class="inline-notice warning" role="alert" hidden></p>
+
+    <section id="rateWarnings" class="rate-warnings" aria-label="最近连接限制" aria-live="polite" hidden>
+      <strong>最近连接频繁提醒</strong>
+      <p id="rateWarningLatest"></p>
+      <details id="rateWarningHistory" hidden><summary>查看更早记录</summary><ul id="rateWarningList"></ul></details>
+    </section>
+
+    <section id="addAppHint" class="next-step-hint" role="status" hidden>
+      <p id="addAppHintText">设备已连好，可以添加家里的应用了</p>
+      <div class="next-step-hint-actions">
+        <button type="button" id="addAppHintOpen" class="button primary small" data-mutation>添加应用</button>
+        <button type="button" id="addAppHintDismiss" class="button secondary small">知道了</button>
+      </div>
+    </section>
+
+    <section id="page-devices" class="page-view" aria-labelledby="pageTitle">
+      <section id="shareNotice" class="next-step-hint" role="status" hidden>
+        <p id="shareNoticeText"></p>
+        <button id="reviewShares" type="button" class="button primary small">查看申请</button>
+      </section>
+      <div id="deviceToolbar" class="section-toolbar">
+        <span class="subtle">点设备卡片可管理应用权限、出示邀请或改名。</span>
+        <search id="deviceSearchWrap" class="search-box" hidden>
+          <input id="deviceSearch" name="q" type="search" placeholder="搜索设备…" aria-label="搜索设备" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </search>
+      </div>
+      <div id="devices" class="card-stack" aria-label="设备列表"></div>
+      <p id="roleHint" class="role-hint" hidden>提示：手机联网管控在手机端「隐私防护」里设置；清理预装软件在电脑端「手机应用清理」里操作。</p>
+      <details id="revokedSection" class="fold-section" hidden>
+        <summary>已停用的旧设备 <span id="revokedCount" class="count"></span></summary>
+        <p class="field-help">停用后设备立即断开。永久删除会同时清除它的权限和邀请记录，设备的内网地址与密钥不会被重复使用。</p>
+        <div id="revokedDevices" class="card-stack compact-stack"></div>
+      </details>
+      <details id="claimHistory" class="fold-section">
+        <summary>近期邀请记录 <span id="claimCount" class="count"></span></summary>
+        <div id="claims" class="history-stack"></div>
+      </details>
+    </section>
+
+    <section id="page-services" class="page-view" aria-labelledby="pageTitle" hidden>
+      <h2 id="shareRequestsHeading" class="section-heading" hidden>待处理的共享申请 <span id="shareRequestCount" class="count"></span></h2>
+      <div id="shareRequests" class="card-stack" aria-label="待处理的共享申请" hidden></div>
+      <div id="services" class="card-stack" aria-label="应用列表"></div>
+      <details id="desktopMigration" class="dialog-fold" hidden>
+        <summary>找不到原来的远程桌面？</summary>
+        <p class="field-help">旧版会为每台设备显示远程桌面。现在请只添加已开启远程桌面的电脑，并指定允许访问的设备。</p>
+        <button id="publishDesktop" type="button" class="button secondary small" data-mutation>添加远程桌面</button>
+      </details>
+
+      <details id="folderSection" class="fold-section">
+        <summary>共享文件夹（AI 助手专用） <span id="folderCount" class="count"></span></summary>
+        <div class="fold-body">
+          <div class="fold-header">
+            <p class="field-help">供云端 AI 助手安全读写指定电脑上的单个目录，不接入家庭整网。</p>
+            <button type="button" id="addFolderOpen" class="button secondary small" data-mutation>＋ 添加共享文件夹</button>
+          </div>
+          <div id="folderProposals" class="card-stack compact-stack" aria-label="待确认的文件夹应用" hidden></div>
+          <div id="folderApps" class="card-stack compact-stack" aria-label="文件夹应用列表"></div>
+        </div>
+      </details>
+    </section>
+
+    <section id="page-settings" class="page-view settings-view" aria-labelledby="pageTitle" hidden>
+      <form id="claimSettings" class="settings-card" aria-labelledby="claimSettingsHeading">
+        <h2 id="claimSettingsHeading">连接与邀请</h2>
+        <p id="claimSettingsHint" class="field-help settings-intro">设备通过这个地址连接；邀请在有效时间内可用。</p>
+        <p id="pending" class="inline-notice warning" hidden></p>
+        <div id="endpointDefaultSlot">
+          <div id="endpointBlock" class="field">
+            <label for="endpoint">设备连接地址</label>
+            <input id="endpoint" name="endpoint" placeholder="主机名:端口" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-mutation>
+            <p id="endpointHelp" class="field-help">地址需包含端口。</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="claimTTL">邀请有效时间</label>
+          <div class="input-with-unit">
+            <input id="claimTTL" name="claim_ttl_minutes" type="number" min="1" max="1440" required data-mutation>
+            <span>分钟</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="connectPath">连接模式</label>
+          <select id="connectPath" name="connect_path" aria-describedby="connectPathHint directImpact settingsState" data-mutation>
+            <option value="direct">直连</option>
+            <option value="enhanced">增强模式</option>
+          </select>
+          <p id="connectPathHint" class="field-help" role="status"></p>
+          <p id="directImpact" class="inline-notice warning" role="status" hidden></p>
+        </div>
+        <div class="form-footer">
+          <span id="settingsState" class="field-help" role="status" aria-live="polite"></span>
+          <button id="settingsSave" type="submit" class="button primary" data-mutation disabled>保存设置</button>
+        </div>
+      </form>
+
+      <details id="relayFold" class="fold-section" hidden>
+        <summary>独立中继</summary>
+        <section class="fold-body" aria-label="独立中继">
+          <div class="fold-header">
+            <p id="relayState" class="field-help" role="status" aria-live="polite"></p>
+            <button type="button" id="relayRefresh" class="button secondary small">刷新</button>
+            <button type="button" id="relayReplace" class="button secondary small" data-mutation hidden>更换中继</button>
+            <button type="button" id="relayDisconnect" class="quiet-button danger-text" data-mutation hidden>解除配对</button>
+            <button type="button" id="relayDiscard" class="quiet-button" data-mutation hidden>取消未完成的配对</button>
+          </div>
+          <form id="relayForm" autocomplete="off" hidden>
+            <div class="field">
+              <label for="relayCode">配对邀请</label>
+              <input id="relayCode" type="password" placeholder="粘贴中继上复制的配对邀请" maxlength="1024" autocomplete="off" autocapitalize="none" spellcheck="false" required data-mutation>
+            </div>
+            <div id="relayAddressField" class="field" hidden>
+              <label for="relayAddress">设备访问地址</label>
+              <input id="relayAddress" placeholder="例如 relay.example.com:39744" maxlength="260" autocomplete="off" autocapitalize="none" spellcheck="false" data-mutation>
+            </div>
+            <div class="form-footer">
+              <button id="relayPair" type="submit" class="button secondary" data-mutation>连接中继</button>
+              <button id="relayCancel" type="button" class="button secondary" data-mutation hidden>取消</button>
+            </div>
+          </form>
+          <p id="relayError" class="form-message" role="alert" hidden></p>
+        </section>
+      </details>
+
+      <details id="updateFold" class="fold-section">
+        <summary>客户端更新</summary>
+        <section class="fold-body" aria-label="客户端更新">
+          <label class="grant-row" for="syncToggle">
+            <span class="grant-name">允许获取官方更新<small id="syncHint" role="status"></small></span>
+            <input type="checkbox" role="switch" id="syncToggle" aria-label="允许获取官方更新" aria-describedby="syncHint syncError" disabled>
+          </label>
+          <form id="syncForm" autocomplete="off" hidden>
+            <div class="field">
+              <label for="syncSource">官方更新地址</label>
+              <input id="syncSource" type="url" inputmode="url" placeholder="粘贴官方提供的 HTTPS 目录地址" maxlength="512" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+            </div>
+            <div class="form-footer">
+              <button type="button" id="syncCancel" class="button secondary small">取消</button>
+              <button type="submit" id="syncSave" class="button secondary small">开启并检查</button>
+            </div>
+          </form>
+          <div class="fold-header" id="syncHeader">
+            <p id="syncStatus" class="field-help" role="status" aria-live="polite"></p>
+            <button type="button" id="syncEdit" class="button secondary small" hidden>更改地址</button>
+            <button type="button" id="updateRefresh" class="button secondary small">刷新列表</button>
+            <button type="button" id="syncCheck" class="button secondary small" hidden>立即检查</button>
+          </div>
+          <progress id="syncProgress" aria-label="官方更新下载进度" hidden></progress>
+          <p id="syncNotice" class="field-help" role="status" hidden></p>
+          <p id="syncError" class="form-message" role="alert" hidden></p>
+          <div id="updateList" class="card-stack"></div>
+          <div id="updateTransfer" hidden>
+            <progress id="updateProgress" aria-label="更新包上传进度"></progress>
+            <button id="updateCancel" type="button" class="quiet-button">取消上传</button>
+          </div>
+          <p id="updateStatus" class="field-help" role="status" aria-live="polite" hidden></p>
+          <p id="updateError" class="form-message" role="alert" hidden></p>
+        </section>
+      </details>
+
+      <details id="tokenFold" class="fold-section">
+        <summary>AI 助手 <span id="tokenCount" class="count"></span></summary>
+        <section id="tokenSection" class="fold-body token-card" aria-label="AI 助手授权">
+          <div class="fold-header">
+            <p class="field-help">把接入文件导入你信任的 AI 助手（Agent），就能问它「书房电脑在线吗？」</p>
+            <button type="button" id="tokenCreateOpen" class="button secondary small" data-mutation>＋ 添加助手</button>
+          </div>
+          <div id="tokenSecretBox" class="token-secret" hidden>
+            <p class="token-secret-banner">接入文件和说明含访问凭证，仅在本页提供一次。</p>
+            <p class="field-help">请导入助手的私密配置，不要发到聊天里。助手需要能通过 HTTPS 访问这台家庭主机的管理接口。</p>
+            <p id="tokenAddressHint" class="field-help" hidden>当前地址仅供本机使用。导入前，请将文件中的地址占位符替换为助手能访问的控制台 HTTPS 地址。</p>
+            <div class="token-secret-actions">
+              <button type="button" id="tokenSkillDownload" class="button secondary small">下载接入文件</button>
+              <button type="button" id="tokenSkillCopy" class="button secondary small">复制接入说明</button>
+              <button type="button" id="tokenSecretDone" class="quiet-button">已保存，清除显示</button>
+            </div>
+            <details class="token-secret-token" id="tokenReveal">
+              <summary>查看接入说明与访问令牌</summary>
+              <pre id="tokenSkill" class="token-example token-skill" tabindex="0" aria-label="接入说明"></pre>
+              <textarea id="tokenSecret" rows="2" readonly spellcheck="false" autocomplete="off" aria-label="访问令牌"></textarea>
+              <button type="button" id="tokenSecretCopy" class="button secondary small">仅复制令牌</button>
+            </details>
+          </div>
+          <p id="tokenListError" class="form-message" role="alert" hidden></p>
+          <ul id="tokenList" class="token-list" aria-label="访问令牌列表"></ul>
+        </section>
+      </details>
+
+
+      <details class="fold-section" id="advancedSettings">
+        <summary>网络与证书信息</summary>
+        <div class="fold-body">
+          <div id="endpointAdvancedSlot"></div>
+          <div class="tech-grid">
+            <section aria-labelledby="runtimeHeading">
+              <h3 id="runtimeHeading">运行信息</h3>
+              <dl id="runtimeDetails" class="detail-list"></dl>
+            </section>
+            <section aria-labelledby="securityHeading">
+              <h3 id="securityHeading">连接安全</h3>
+              <dl id="securityDetails" class="detail-list"></dl>
+            </section>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="page-logs" class="page-view" aria-labelledby="pageTitle" hidden>
+      <section id="logHealth" class="log-health" hidden><p id="logHealthText"></p></section>
+      <form id="logFilter" class="log-filter" autocomplete="off">
+        <div class="log-filter-row">
+          <label class="field log-filter-search" for="logQuery">
+            <span>搜索</span>
+            <input id="logQuery" name="q" type="search" maxlength="64" placeholder="设备名、应用名或动作…" spellcheck="false" autocapitalize="none">
+          </label>
+          <label class="field" for="logKind">
+            <span>类别</span>
+            <select id="logKind" name="kind">
+              <option value="">全部记录</option>
+              <option value="operation">只看操作</option>
+              <option value="connection">只看连接</option>
+            </select>
+          </label>
+          <label class="field" for="logFrom">
+            <span>起始日期</span>
+            <input id="logFrom" name="from" type="date">
+          </label>
+          <label class="field" for="logTo">
+            <span>截止日期</span>
+            <input id="logTo" name="to" type="date">
+          </label>
+        </div>
+        <p id="logFilterError" class="form-message" role="alert" hidden></p>
+        <div class="log-filter-footer">
+          <p id="logFilterActive" class="log-filter-active" role="status" hidden></p>
+          <button type="button" id="logFilterClear" class="button secondary small" hidden>清除筛选</button>
+        </div>
+      </form>
+      <p id="logSummary" class="audit-records-summary"></p>
+      <p id="logError" class="form-message" role="alert" hidden></p>
+      <ul id="logList" class="audit-records-list log-page-list" aria-label="已保存的记录"></ul>
+    </section>
+
+    <footer class="workspace-footer">
+      <span>LazyWolf <span id="workspaceVersion" class="workspace-version"></span></span>
+      <span id="warningStreamStatus" role="status" hidden></span>
+      <span id="liveSyncStatus" role="status" hidden></span>
+      <span id="updatedAt">正在载入</span>
+    </footer>
+  </main>
+</div>
+
+<dialog id="nameDialog" class="dialog compact-dialog" aria-labelledby="nameTitle">
+  <form id="nameForm">
+    <div class="dialog-heading">
+      <h1 id="nameTitle">邀请设备</h1>
+      <button type="button" class="icon-button" data-close="nameDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+    </div>
+    <p id="inviteIntro" class="field-help">起个名字、勾选能用的应用，下一步出示邀请。</p>
+    <div id="deviceNameField" class="field">
+      <label for="devName">设备名称</label>
+      <input id="devName" name="name" maxlength="64" placeholder="例如：妈妈的手机" required autocomplete="off">
+      <p class="field-help">用容易认出的名字。</p>
+    </div>
+    <div id="addDeviceExtras" hidden>
+      <div id="purposeField" class="field" hidden>
+        <label for="invitePurpose">设备用途</label>
+        <select id="invitePurpose" data-mutation aria-describedby="addDeviceHint">
+          <option value="home">连回家里</option>
+          <option value="office">访问与共享</option>
+        </select>
+      </div>
+      <p id="addDeviceHint" class="field-help">只允许这台设备访问勾选的应用。</p>
+      <section id="addGrantSection" class="grant-section">
+        <h2>允许访问的应用 <span id="inviteSelection" class="subtle" role="status"></span></h2>
+        <div id="addGrants" class="grant-list"></div>
+        <p id="addGrantEmpty" class="field-help" hidden></p>
+      </section>
+    </div>
+    <p id="nameError" class="form-message" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="button secondary" data-close="nameDialog">取消</button>
+      <button id="nameSubmit" type="submit" class="button primary" data-mutation>出示邀请</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="deviceDialog" class="dialog" closedby="any" aria-labelledby="deviceTitle">
+  <div class="dialog-heading">
+    <div>
+      <p id="devicePurpose" class="eyebrow">设备管理</p>
+      <h1 id="deviceTitle"></h1>
+    </div>
+    <button type="button" class="icon-button" data-close="deviceDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+  </div>
+  <div class="device-status-bar">
+    <div id="deviceDetailStatus"></div>
+    <dl id="deviceFacts" class="inline-facts"></dl>
+  </div>
+  <div id="deviceClaimActions" class="device-claim-actions">
+    <button id="deviceClaim" type="button" class="button primary wide" data-mutation>出示邀请</button>
+  </div>
+  <p id="pausedInvite" class="field-help" hidden>「访问与共享」邀请已暂停，请在「设置」开启增强模式。</p>
+  <section id="purposeRequest" class="purpose-request" hidden>
+    <div class="purpose-info">
+      <h2 id="requestTitle"></h2>
+      <p id="requestDetail" class="field-help"></p>
+      <div id="purposeProviders"></div>
+    </div>
+    <div class="row-action">
+      <button id="rejectPurpose" type="button" class="button secondary small" data-mutation>拒绝</button>
+      <button id="reviewPurpose" type="button" class="button primary small" aria-describedby="requestDetail" data-mutation>下一步，核对权限</button>
+    </div>
+  </section>
+  <section id="grantSection" class="grant-section">
+    <h2>允许访问的应用 <span id="deviceGrantState" class="subtle" role="status"></span></h2>
+    <p id="grantHint" class="field-help">打开或关闭开关后立即生效，不需要再保存。</p>
+    <div id="currentGrantSummary" hidden>
+      <p id="currentGrantNames" class="field-help"></p>
+      <button id="editCurrentGrants" type="button" class="quiet-button" aria-expanded="false" aria-controls="grants">调整当前权限</button>
+      <p id="editGrantWarning" class="field-help" hidden>更改当前权限会取消申请。要切换用途，请点上方「下一步」。</p>
+    </div>
+    <div id="grants" class="grant-list"></div>
+    <p id="grantError" class="form-message" role="alert" hidden></p>
+  </section>
+  <details class="dialog-fold" id="deviceAdvanced">
+    <summary>更多连接选项</summary>
+    <dl id="deviceAdvancedFacts" class="detail-list"></dl>
+    <div id="deviceWireGuardBlock" class="wireguard-fallback">
+      <p class="field-help">没有安装懒狼时，可生成原生 WireGuard 配置（仅显示一次，生成后设备立即激活）。</p>
+      <button id="deviceWireGuard" type="button" class="quiet-button" data-mutation>改用系统连接软件导入</button>
+    </div>
+  </details>
+  <div id="deviceActions" class="dialog-actions split">
+    <button id="deviceRevoke" type="button" class="quiet-button danger-text" data-mutation>停用并撤销设备</button>
+    <button id="deviceDelete" type="button" class="quiet-button danger-text" data-mutation hidden>永久删除</button>
+    <button id="deviceRename" type="button" class="button secondary" data-mutation>重命名</button>
+  </div>
+</dialog>
+
+<dialog id="serviceDialog" class="dialog" aria-labelledby="serviceTitle">
+    <div class="dialog-heading">
+      <h1 id="serviceTitle">管理应用</h1>
+      <button type="button" class="icon-button" data-close="serviceDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+    </div>
+    <div class="service-summary-box">
+      <p id="serviceName" class="device-name"></p>
+      <p id="serviceProvider" class="subtle"></p>
+      <div id="serviceSite" hidden>
+        <p id="serviceSiteAddress"></p>
+        <div id="serviceSiteActions" class="site-actions">
+          <button id="serviceSiteCheck" type="button" class="button secondary small" data-mutation>检查网页</button>
+          <button id="serviceSiteEdit" type="button" class="button secondary small" aria-controls="serviceSiteForm" data-mutation>修改地址</button>
+          <button id="serviceSiteWeb" type="button" class="button secondary small" aria-haspopup="dialog" data-mutation hidden>另建网页</button>
+        </div>
+        <form id="serviceSiteForm" class="field" hidden>
+          <label for="serviceSiteInput">新网页地址</label>
+          <div class="site-origin">
+            <select id="serviceSiteScheme" aria-label="新网页地址协议" data-mutation><option value="https">HTTPS</option><option value="http">HTTP</option></select>
+            <input id="serviceSiteInput" required maxlength="64" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="内网 IP 或 IP:端口" aria-describedby="serviceSiteHint serviceSiteError" data-mutation>
+          </div>
+          <p id="serviceSiteHint" class="field-help">可直接粘贴首页地址。自定义端口请保留。</p>
+          <div id="serviceSiteCertificate" class="site-certificate warning" tabindex="-1" hidden></div>
+          <div class="site-actions">
+            <button id="serviceSiteCancel" type="button" class="button secondary small" data-mutation>取消修改</button>
+            <button id="serviceSiteSave" type="submit" class="button primary small" data-mutation>保存地址</button>
+          </div>
+        </form>
+        <p id="serviceSiteStatus" class="field-help" role="status" hidden></p>
+        <p id="serviceSiteError" class="form-message" role="alert" hidden></p>
+      </div>
+      <div id="serviceHelp" hidden>
+        <p id="serviceHelpText" class="field-help" role="status"></p>
+        <button type="button" class="button secondary small" id="serviceRecheck">刷新主机状态</button>
+      </div>
+    </div>
+    <section class="grant-section">
+      <h2>允许访问的设备 <span id="serviceGrantState" class="subtle" role="status"></span></h2>
+      <p id="serviceGrantHint" class="field-help">打开或关闭开关后立即生效，不需要再保存。</p>
+      <div id="serviceRecipients" class="grant-list"></div>
+      <p id="serviceGrantError" class="form-message" role="alert" hidden></p>
+    </section>
+    <form id="serviceForm">
+      <div class="field">
+        <label for="serviceDescription">应用介绍</label>
+        <input id="serviceDescription" maxlength="120" placeholder="例如：家庭照片和视频备份" autocomplete="off" aria-describedby="serviceDescriptionHint" data-mutation>
+        <p id="serviceDescriptionHint" class="field-help">会显示在手机的「可用应用」列表里，可留空。</p>
+      </div>
+      <details id="serviceAdvanced" class="dialog-fold">
+        <summary>连接详情与高级设置 <span id="serviceDraftState" class="subtle" role="status"></span></summary>
+        <p id="serviceAddress" class="device-address"></p>
+        <p id="serviceTargetInfo" class="device-address"></p>
+        <div id="serviceTcpOptions">
+          <label id="serviceHttpOption" class="compat-option" for="serviceHttp">
+            <input id="serviceHttp" type="checkbox" aria-describedby="serviceHttpHint" data-mutation>
+            <span>网页兼容模式<small id="serviceHttpHint" class="field-help" role="status"></small></span>
+          </label>
+          <div class="service-protection field">
+            <label for="serviceProtection">防频繁连接保护</label>
+            <select id="serviceProtection" data-mutation aria-describedby="serviceProtectionStatus">
+              <option value="auto">自动（推荐）</option>
+              <option value="on">始终开启</option>
+              <option value="off">关闭</option>
+            </select>
+            <p id="serviceProtectionStatus" class="field-help" role="status"></p>
+          </div>
+        </div>
+      </details>
+      <p id="serviceError" class="form-message" role="alert" hidden></p>
+      <button id="serviceSave" type="submit" class="button secondary small" data-mutation>保存设置</button>
+    </form>
+    <div class="dialog-actions split">
+      <button id="serviceDelete" type="button" class="quiet-button danger-text" data-mutation>删除此应用</button>
+      <button id="serviceDone" type="button" class="button primary" data-close="serviceDialog">完成</button>
+    </div>
+</dialog>
+
+<dialog id="serviceConnectDialog" class="dialog compact-dialog service-connect-dialog" closedby="any" aria-labelledby="serviceConnectName" aria-describedby="serviceConnectHelp">
+  <div class="dialog-heading">
+    <div>
+      <p class="eyebrow">打开应用</p>
+      <h1 id="serviceConnectName"></h1>
+    </div>
+    <button type="button" class="icon-button" data-close="serviceConnectDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+  </div>
+  <p id="serviceConnectHelp" class="field-help">请先用已授权设备连上懒狼 VPN。Windows 桌面版可直接打开应用。</p>
+  <div id="serviceConnectMethodField" class="service-connect-field field">
+    <label for="serviceConnectMethod">打开方式</label>
+    <select id="serviceConnectMethod"></select>
+  </div>
+  <div id="serviceConnectUserField" class="service-connect-field field" hidden>
+    <label for="serviceConnectUser">登录用户名</label>
+    <input id="serviceConnectUser" maxlength="129" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="例如：xiaoming">
+    <p class="field-help">远程电脑的登录用户名。</p>
+  </div>
+  <div class="service-connect-field field">
+    <label id="serviceConnectOutputLabel" for="serviceConnectOutput">连接地址</label>
+    <textarea id="serviceConnectOutput" rows="2" readonly spellcheck="false" autocomplete="off"></textarea>
+  </div>
+  <p id="serviceConnectError" class="form-message" role="alert" hidden></p>
+  <div class="dialog-actions">
+    <button id="serviceConnectAction" type="button" class="button primary">复制地址</button>
+    <a id="serviceOpenWeb" class="button primary" target="_blank" rel="noopener noreferrer" hidden>打开网页</a>
+  </div>
+</dialog>
+
+<dialog id="addServiceDialog" class="dialog" aria-labelledby="addServiceTitle">
+  <form id="addServiceForm" class="service-create-form">
+    <div class="dialog-heading">
+      <h1 id="addServiceTitle">添加应用</h1>
+      <button type="button" class="icon-button" data-close="addServiceDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+    </div>
+    <p id="addServiceIntro" class="field-help">先选类型并填好地址，再决定哪些设备可以使用。</p>
+    <div class="service-field field">
+      <label for="newServiceType">应用类型</label>
+      <select id="newServiceType" aria-describedby="newServiceTypeHint" data-mutation>
+        <option value="web">网页</option>
+        <option value="dashboard" id="browserChoice" hidden disabled>看板</option>
+        <option value="rdp">远程桌面</option>
+        <option value="ssh">远程终端（SSH）</option>
+        <option value="custom">其他应用</option>
+      </select>
+      <p id="newServiceTypeHint" class="field-help" role="status" hidden></p>
+    </div>
+    <div class="service-field field" id="newServiceProviderField">
+      <label for="newServiceProvider">提供应用的电脑</label>
+      <select id="newServiceProvider" required data-mutation></select>
+      <p id="newServiceProviderHint" class="field-help" hidden>请确认这台设备已开启要共享的服务。</p>
+    </div>
+    <div class="service-field field" id="newServiceHostField" hidden>
+      <label for="newServiceHost">电脑名称或地址</label>
+      <input id="newServiceHost" maxlength="253" placeholder="例如：nas.home" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-mutation>
+    </div>
+    <div class="service-field field" id="webAddressField" hidden>
+      <label for="webAddress">网页地址</label>
+      <div class="web-address-row">
+        <input id="webAddress" maxlength="512" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="例如 127.0.0.1:8080" aria-describedby="webAddressHint" data-mutation>
+        <button type="button" id="webTryOpen" class="button secondary" title="在当前浏览器的新标签页打开">试打开</button>
+      </div>
+      <p id="webAddressHint" class="field-help" role="status">粘贴平时打开这个网页的网址。</p>
+    </div>
+    <div class="service-field field" id="browserSiteField" hidden>
+      <label for="browserSite">看板地址</label>
+      <div class="site-origin">
+        <select id="browserSiteScheme" aria-label="看板地址协议" data-mutation><option value="https">HTTPS</option><option value="http">HTTP</option></select>
+        <input id="browserSite" maxlength="64" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="内网 IP 或 IP:端口" aria-describedby="browserSiteHint" data-mutation>
+      </div>
+      <p id="browserSiteHint" class="field-help"></p>
+      <div id="browserSiteCertificate" class="site-certificate warning" tabindex="-1" hidden></div>
+    </div>
+    <div class="service-field field">
+      <label for="newServiceName">显示名称</label>
+      <input id="newServiceName" maxlength="64" placeholder="例如：家庭相册" required autocomplete="off" data-mutation>
+    </div>
+    <div class="service-field field">
+      <label for="newServiceDescription">应用介绍（可选）</label>
+      <input id="newServiceDescription" maxlength="120" placeholder="例如：家庭照片和视频备份" autocomplete="off" aria-describedby="newServiceDescriptionHint" data-mutation>
+      <p id="newServiceDescriptionHint" class="field-help">会显示在手机的「可用应用」列表里。</p>
+    </div>
+    <section class="grant-section" id="newServiceSharing">
+      <h2>允许访问的设备 <span id="newServiceSelection" class="subtle" role="status"></span></h2>
+      <div id="newServiceRecipients" class="grant-list"></div>
+    </section>
+    <p id="windowRecipientsHint" class="field-help" role="status" hidden></p>
+    <details id="addServiceAdvanced" class="dialog-fold">
+      <summary id="newServiceOptions">端口与协议</summary>
+      <div class="service-field-row" id="newServicePorts">
+        <div class="field">
+          <label for="newServicePort">目标端口</label>
+          <input id="newServicePort" type="number" min="1" max="65535" step="1" inputmode="numeric" required data-mutation>
+        </div>
+        <div id="newServiceProtoField" class="field" hidden>
+          <label for="newServiceProto">协议</label>
+          <select id="newServiceProto" data-mutation><option value="tcp">TCP</option><option value="udp">UDP</option></select>
+        </div>
+      </div>
+      <p class="field-help" id="newServicePortHint">常用端口会按类型自动填好。</p>
+      <label id="newServiceHttpOption" class="compat-option" for="newServiceHttp" hidden>
+        <input id="newServiceHttp" type="checkbox" aria-describedby="newServiceHttpHint" data-mutation>
+        <span>网页兼容模式<small id="newServiceHttpHint" class="field-help" role="status"></small></span>
+      </label>
+    </details>
+    <p id="addServiceError" class="form-message" role="alert" hidden></p>
+    <label id="skipWebCheckOption" class="remember-login" hidden>
+      <input id="skipWebCheck" type="checkbox" data-mutation>跳过网页检查，直接添加
+    </label>
+    <div class="dialog-actions">
+      <p id="addSiteProgress" class="field-help site-progress" role="status" hidden></p>
+      <button type="button" class="button secondary" data-close="addServiceDialog">取消</button>
+      <button id="newServiceSubmit" type="submit" class="button primary" data-mutation>仅添加</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="addFolderDialog" class="dialog compact-dialog" aria-labelledby="addFolderTitle">
+  <form id="folderForm">
+    <div class="dialog-heading">
+      <h1 id="addFolderTitle">添加共享文件夹</h1>
+      <button type="button" class="icon-button" data-close="addFolderDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="folderName">文件夹名称</label>
+      <input id="folderName" maxlength="64" placeholder="例如：家庭公开文档" required autocomplete="off" data-mutation>
+    </div>
+    <div class="field">
+      <label for="folderDevice">所在设备</label>
+      <select id="folderDevice" required data-mutation></select>
+    </div>
+    <div class="field">
+        <label for="folderRoot">这台电脑上的文件夹路径</label>
+      <input id="folderRoot" required autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="例如 D:\Share" data-mutation>
+        <p class="field-help">请只共享专用文件夹。隐藏文件也可能被读取，避开安装目录、数据目录和项目原件。</p>
+      <p class="field-help">已限制访问范围的助手需在编辑权限中勾选新文件夹。</p>
+    </div>
+    <p id="folderError" class="form-message" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="button secondary" data-close="addFolderDialog">取消</button>
+      <button id="folderSubmit" type="submit" class="button primary" data-mutation disabled>添加共享文件夹</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="tokenDialog" class="dialog compact-dialog" aria-labelledby="tokenDialogTitle">
+  <form id="tokenForm">
+    <div class="dialog-heading">
+      <h1 id="tokenDialogTitle">添加 AI 助手</h1>
+      <button type="button" class="icon-button" data-close="tokenDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+    </div>
+    <p id="tokenEditInfo" class="field-help" hidden></p>
+    <div id="tokenBasics" class="token-basics">
+      <div class="field">
+        <label for="tokenName">助手名称</label>
+        <input id="tokenName" maxlength="64" placeholder="例如：家庭助手" required autocomplete="off" data-mutation>
+      </div>
+      <div class="field">
+        <label for="tokenTTL">有效期</label>
+        <select id="tokenTTL" data-mutation>
+          <option value="7">7 天</option>
+          <option value="30">30 天</option>
+          <option value="90" selected>90 天</option>
+          <option value="365">1 年</option>
+        </select>
+      </div>
+    </div>
+    <fieldset class="scope-fieldset">
+      <legend>允许的操作</legend>
+      <div class="token-options">
+        <label class="token-scope" for="tokenScopeRead"><input id="tokenScopeRead" type="checkbox" checked data-mutation><span>查看设备和应用</span></label>
+        <label class="token-scope" for="tokenScopeInvite"><input id="tokenScopeInvite" type="checkbox" data-mutation><span>代发设备邀请</span></label>
+        <label class="token-scope" for="tokenScopeControl"><input id="tokenScopeControl" type="checkbox" data-mutation><span>管理应用授权</span></label>
+        <label class="token-scope" for="tokenScopeAudit"><input id="tokenScopeAudit" type="checkbox" data-mutation><span>查看操作记录</span></label>
+        <label class="token-scope" for="tokenScopeStatus"><input id="tokenScopeStatus" type="checkbox" data-mutation><span>查询服务状态</span></label>
+        <label class="token-scope" for="tokenScopeDashboard"><input id="tokenScopeDashboard" type="checkbox" data-mutation aria-controls="tokenDashboardScope"><span>读取看板快照</span></label>
+      </div>
+      <p class="field-help" id="tokenControlHelp" role="status" hidden>管理授权包含查看和分配应用，不能直接打开应用。</p>
+    </fieldset>
+    <section id="tokenStatusScope" aria-label="可查询的服务" hidden>
+      <div class="field token-file-access" id="tokenCheckPicker">
+        <label for="tokenCheckDevice">Windows 电脑</label>
+        <select id="tokenCheckDevice" data-mutation></select>
+        <button type="button" id="tokenCheckRefresh" class="button secondary small">刷新</button>
+      </div>
+      <label id="tokenAllChecksOption" class="token-scope group-check"><input id="tokenAllChecks" type="checkbox" data-mutation aria-controls="tokenLimitChecks"><span>全选这台电脑的服务</span></label>
+      <div id="tokenLimitChecks" class="token-limit-list"></div>
+      <p id="tokenCheckHint" class="field-help" role="status"></p>
+      <button type="button" id="tokenIncludeCheckHosts" class="button secondary small" data-mutation hidden></button>
+    </section>
+    <section id="tokenDashboardScope" aria-label="允许读取快照的看板" tabindex="-1" hidden>
+      <p class="field-help">助手每次只能查看所选看板的一张截图，无法操作网页。</p>
+      <div id="tokenLimitDashboards" class="token-limit-list"></div>
+      <p id="tokenDashboardHint" class="field-help" role="status"></p>
+    </section>
+    <div class="field token-file-access">
+      <label for="tokenScopeFiles">共享文件</label>
+      <select id="tokenScopeFiles" data-mutation>
+        <option value="" selected>不允许访问</option>
+        <option value="files_read">仅查看</option>
+        <option value="files_write">查看、修改和删除</option>
+      </select>
+    </div>
+    <section id="tokenFolderScope" aria-label="可访问的文件夹" hidden>
+      <label id="tokenAllFoldersOption" class="token-scope group-check"><input id="tokenAllFolders" type="checkbox" data-mutation aria-controls="tokenLimitFolders" aria-describedby="tokenFolderHint"><span>全选范围内的文件夹</span></label>
+      <div id="tokenLimitFolders" class="token-limit-list"></div>
+      <p id="tokenLimitFolderEmpty" class="field-help" hidden>暂无共享文件夹。</p>
+      <label class="token-scope token-future"><input id="tokenFutureFolders" type="checkbox" data-mutation aria-controls="tokenLimitFolders"><span>也开放以后新增的文件夹</span></label>
+      <p id="tokenFolderHint" class="field-help" role="status" hidden></p>
+      <button type="button" id="tokenIncludeHosts" class="button secondary small" data-mutation hidden></button>
+    </section>
+    <details id="tokenLimitSection" class="token-limits">
+      <summary>访问范围<span id="tokenRangeText" role="status"></span></summary>
+      <p id="tokenLimitHelp" class="field-help"></p>
+      <section id="tokenDeviceRange" aria-labelledby="tokenLimitDeviceTitle">
+        <div class="token-range-header">
+          <h2 id="tokenLimitDeviceTitle">指定设备</h2>
+          <label id="tokenAllDevicesOption" class="token-scope"><input id="tokenAllDevices" type="checkbox" data-mutation aria-controls="tokenLimitDevices" aria-describedby="tokenLimitHelp"><span>全部设备</span></label>
+        </div>
+        <div id="tokenLimitDevices" class="token-limit-list"></div>
+        <p id="tokenLimitDeviceEmpty" class="field-help" hidden>暂无可选设备。</p>
+        <label class="token-scope token-future"><input id="tokenFutureDevices" type="checkbox" data-mutation aria-controls="tokenLimitDevices"><span>也开放以后新增的设备</span></label>
+      </section>
+      <section id="tokenLimitApps" aria-labelledby="tokenLimitServiceTitle">
+        <div class="token-range-header">
+          <h2 id="tokenLimitServiceTitle">普通应用</h2>
+          <label class="token-scope"><input id="tokenNoServices" type="checkbox" data-mutation aria-controls="tokenLimitServices"><span>不开放</span></label>
+          <label id="tokenAllServicesOption" class="token-scope"><input id="tokenAllServices" type="checkbox" data-mutation aria-controls="tokenLimitServices" aria-describedby="tokenLimitHelp"><span>全部应用</span></label>
+        </div>
+        <div id="tokenLimitServices" class="token-limit-list"></div>
+        <p id="tokenLimitServiceEmpty" class="field-help" hidden>暂无可选应用。</p>
+        <label id="tokenFutureServicesOption" class="token-scope token-future"><input id="tokenFutureServices" type="checkbox" data-mutation aria-controls="tokenLimitServices"><span>也开放以后新增的应用</span></label>
+        <p id="tokenAppHint" class="field-help" role="status" hidden></p>
+      </section>
+    </details>
+    <p id="tokenReadHint" class="field-help" role="status" hidden></p>
+    <p id="tokenError" class="form-message" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" id="tokenFixIssue" class="token-fix" hidden></button>
+      <span id="tokenUnchanged" hidden>权限未变</span>
+      <button type="button" class="button secondary" data-close="tokenDialog">取消</button>
+      <button id="tokenCreate" type="submit" class="button primary" data-mutation aria-describedby="tokenFixIssue tokenUnchanged tokenReadHint tokenFolderHint tokenCheckHint tokenDashboardHint tokenError" disabled>创建授权</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirmDialog" class="dialog compact-dialog" closedby="any" aria-labelledby="confirmTitle" aria-describedby="confirmDescription">
+  <form id="confirmForm">
+    <div class="dialog-heading">
+      <h1 id="confirmTitle"></h1>
+      <button type="button" class="icon-button" data-close="confirmDialog" aria-label="关闭"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+    </div>
+    <p id="confirmDescription" class="confirm-description"></p>
+    <section id="shareReview" class="grant-section" hidden>
+      <h2>允许访问的设备 <span id="shareSelection" class="subtle" role="status"></span></h2>
+      <div id="shareRecipients" class="grant-list"></div>
+    </section>
+    <section id="purposeReview" class="grant-section" hidden>
+      <div id="outgoingReview" hidden>
+        <h2>停止对外共享</h2>
+        <div id="outgoingApps"></div>
+        <p class="field-help">将移除这些应用的共享记录和授权。电脑上的应用和系统设置保持不变。</p>
+      </div>
+      <h2>切换后允许访问 <span id="purposeSelection" class="subtle" role="status"></span></h2>
+      <button id="keepCurrent" type="button" class="quiet-button" data-mutation hidden>勾选仍可用的原应用</button>
+      <div id="purposeGrants" class="grant-list"></div>
+      <div id="purposeChanges" aria-live="polite"></div>
+    </section>
+    <p id="confirmError" class="form-message" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <p id="confirmSiteProgress" class="field-help site-progress" role="status" hidden></p>
+      <button type="button" class="button secondary" data-close="confirmDialog" autofocus>取消</button>
+      <button id="confirmSubmit" type="submit" class="button danger" data-mutation>确认</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="claimDialog" class="dialog claim-dialog" aria-labelledby="claimTitle">
+  <div class="dialog-heading">
+    <div>
+      <p id="claimEyebrow" class="eyebrow">设备邀请</p>
+      <h1 id="claimTitle">连接你的设备</h1>
+    </div>
+    <button id="claimHide" type="button" class="icon-button" aria-label="关闭并清除"><svg aria-hidden="true"><use href="#close-icon"/></svg></button>
+  </div>
+  <p id="claimLoading" class="claim-loading">正在准备邀请二维码…</p>
+  <div id="claimContent" hidden>
+    <p id="claimWarning" class="inline-notice warning" hidden></p>
+    <div class="qr-frame">
+      <img id="qrImg" width="220" height="220" alt="邀请二维码" hidden>
+      <p id="qrFallback" class="muted" hidden>二维码暂不可用，请点击下方复制邀请。</p>
+    </div>
+    <p id="claimInstruction" class="claim-instruction"></p>
+    <p id="claimExpiry" class="subtle centered"></p>
+    <button id="copyClaim" type="button" class="button primary wide">复制邀请</button>
+    <details id="claimHostField" class="dialog-fold">
+      <summary id="claimHostSummary">核对连接地址</summary>
+      <div class="field">
+        <label for="claimHost">连接地址</label>
+        <select id="claimHost"></select>
+      </div>
+    </details>
+    <details id="claimTextDetails" class="dialog-fold">
+      <summary id="claimTextLabel">查看邀请内容</summary>
+      <textarea id="claimCode" readonly autocomplete="off" spellcheck="false" aria-label="一次性连接信息"></textarea>
+      <button id="copyBrowserLink" type="button" class="quiet-button">复制网页版邀请链接</button>
+    </details>
+    <details id="claimSecurity" class="dialog-fold">
+      <summary>核对安全指纹</summary>
+      <dl id="claimPin" class="detail-list"></dl>
+    </details>
+    <p class="field-help centered">为保护隐私，关闭窗口后二维码即刻销毁。</p>
+  </div>
+  <p id="claimError" class="form-message" role="alert" hidden></p>
+</dialog>
+
+<noscript><p class="noscript">请启用 JavaScript 以使用懒狼控制台。</p></noscript>
+</body>
+</html>

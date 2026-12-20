@@ -1,0 +1,1 @@
+package local.lazywolf.client.storage; import android.content.Context; public final class KeyVault { public KeyVault(Context c,String s){} public void delete(){} }

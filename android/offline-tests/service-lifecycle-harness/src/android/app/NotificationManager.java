@@ -1,0 +1,1 @@
+package android.app; public class NotificationManager { public static final int IMPORTANCE_LOW=2; public Notification last; public int calls; public void createNotificationChannel(NotificationChannel c){} public void notify(int id,Notification n){last=n;calls++;} public void cancel(int id){} }

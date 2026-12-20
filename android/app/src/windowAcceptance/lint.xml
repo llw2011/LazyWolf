@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- The USB window build compiles the production sources but its only
+         Activity cannot access the VPN, notifications, packages or updater.
+         Keep lint enabled for the harness and for all shared window code. -->
+    <issue id="MissingPermission">
+        <ignore path="**/local/lazywolf/client/vpn/filter/FilterEngine.java" />
+        <ignore path="**/local/lazywolf/client/vpn/filter/FilterPath.java" />
+        <ignore path="**/local/lazywolf/client/vpn/NetWatcher.kt" />
+        <ignore path="**/local/lazywolf/client/vpn/WorkerSocketGuard.kt" />
+    </issue>
+    <issue id="NotificationPermission,ForegroundServiceType">
+        <ignore path="**/local/lazywolf/client/vpn/LwVpnService.kt" />
+    </issue>
+    <issue id="QueryPermissionsNeeded">
+        <ignore path="**/local/lazywolf/client/filter/AppFilterStore.kt" />
+        <ignore path="**/local/lazywolf/client/usage/UsageAccess.kt" />
+    </issue>
+    <issue id="UnusedResources">
+        <ignore regexp="R[.]xml[.]app_limit_accessibility_service|R[.]style[.]Theme_LazyWolf_Update|R[.]string[.]usage_service_disclosure" />
+    </issue>
+</lint>

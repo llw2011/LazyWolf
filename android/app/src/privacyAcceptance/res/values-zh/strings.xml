@@ -1,0 +1,21 @@
+<resources>
+    <string name="privacy_network_lab_scope">离线 Android 10 模拟器，所有 UID 最多进入测试 VPN 90 秒。</string>
+    <string name="privacy_observation_scope">%1$s · 仅此应用和测试服务进入 VPN，每次观察 90 秒。</string>
+    <string name="privacy_observation_allow">观察 · 放行</string>
+    <string name="privacy_observation_deny">观察 · 限制</string>
+    <string name="privacy_observation_restore">观察 · 恢复放行</string>
+    <string name="privacy_acceptance_name">懒狼隐私验收</string>
+    <string name="privacy_acceptance_preview">隐私验收 · 只读预览</string>
+    <string name="privacy_acceptance_preview_hint">本页修改不保存，也不会启动 VPN。</string>
+    <string name="privacy_network_title">隐私网络验收</string>
+    <string name="privacy_network_scope">仅流量探针和本隔离测试包进入 VPN，每轮 90 秒自动停止。家庭数据包只计数并丢弃，不连接家庭服务器。切换阶段前请先停止。</string>
+    <string name="privacy_network_allow">启动 · 放行探针</string>
+    <string name="privacy_network_deny">启动 · 限制探针</string>
+    <string name="privacy_network_domains">启动 · 屏蔽 example.com</string>
+    <string name="privacy_network_stop">停止测试 VPN</string>
+    <string name="privacy_network_report">读取报告</string>
+    <string name="privacy_network_existing">已有 VPN 或测试在运行。请先停止本测试；不会替换其他 VPN。</string>
+    <string name="privacy_network_cancelled">已取消 VPN 授权，未启动测试。</string>
+    <string name="privacy_network_notification">隔离探针 · 90 秒自动停止</string>
+    <string name="privacy_network_idle">当前没有网络测试。</string>
+</resources>

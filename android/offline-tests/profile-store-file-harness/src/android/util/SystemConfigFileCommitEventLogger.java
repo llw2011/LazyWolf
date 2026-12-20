@@ -1,0 +1,1 @@
+package android.util; public class SystemConfigFileCommitEventLogger { public SystemConfigFileCommitEventLogger(String s){} public void setStartTime(long l){} public void onStartWrite(){} public void onFinishWrite(){} }
